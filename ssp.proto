@@ -1,0 +1,126 @@
+/*
+ * Filename:      ssp.proto
+ *
+ * Description:
+ *
+ * Simple Simulation Protocol (SSP) message definitions.
+ *
+ * SSP is a network protocol used to exchange real-time simulation data
+ * between distributed simulators, systems, and simulation entities.
+ * It uses Protocol Units (PUs) to communicate information such as
+ * entity state and state-change requests.
+ * 
+ * Each UDP datagram shall contain exactly one serialized ProtocolUnit
+ * message. The ProtocolUnit contains a common PUHeader and exactly one
+ * supported payload, such as EntityStateUpdate.
+ *
+ * The PUType specified in the header shall match the type of the
+ * payload. Receivers shall validate this consistency and reject
+ * malformed or unsupported protocol units.
+ */
+
+syntax="proto3";
+
+package Net.Protocols.SSP;
+
+option csharp_namespace = "Net.Protocols.SSP";
+
+/*
+ * Common envelope for all SSP Protocol Units.
+ */
+message ProtocolUnit
+{
+    PUHeader header = 1;
+
+    oneof payload
+    {
+        EntityStateUpdate entity_state_update = 2;
+        // optionally add custom PU messages here
+    }
+}
+
+/*
+ * Entity State Update PU communicates the state of an entity.
+ * This information contains the state required by a receiving
+ * simulation application to represent the issuing entity.
+ */
+message EntityStateUpdate
+{
+    SimulationAddressRecord entity_id = 1;
+    EntityIsActive is_active = 2;
+    EntityIsMoving is_moving = 3;
+    VectorRecord entity_position = 4;
+    VectorRecord entity_velocity = 5;
+    string marking = 6;
+}
+
+/*
+ * Generic SSP header shared for all PU messages.
+ */
+message PUHeader
+{
+    ProtocolVersion protocol_version = 1;
+    PUType pu_type = 2;
+    uint32 exercise = 3;
+}
+
+/*
+ * Identifies a simulated entity within an exercise.
+ */
+message SimulationAddressRecord
+{
+    uint32 simhost_number  = 1;
+    uint32 entity_number = 2;
+}
+
+/*
+ * Three-dimensional vector used for position, velocity, and linear acceleration.
+ */
+message VectorRecord
+{
+    double x = 1;
+    double y = 2;
+    double z = 3;
+}
+
+/*
+ * Definition of supported SSP protocol versions.
+ */
+enum ProtocolVersion
+{
+    PROTOCOL_VERSION_NOT_APPLICABLE = 0;
+    PROTOCOL_VERSION_SSP_1_0 = 1;
+}
+
+/*
+ * Type of PU message, for this assignment only PU_TYPE_ENTITY_STATE_UPDATE is relevant.
+ */
+enum PUType
+{
+    PU_TYPE_OTHER = 0;
+    PU_TYPE_ENTITY_STATE_UPDATE = 1;
+    PU_TYPE_SET_DATA = 2;
+    PU_TYPE_START_RESUME = 3;
+    PU_TYPE_STOP_FREEZE = 4;
+    PU_TYPE_ACKNOWLEDGE = 5;
+}
+
+/*
+ * Indication if the Entity is alive in the simulation.
+ */
+enum EntityIsActive
+{
+    ENTITY_IS_ACTIVE_UNSPECIFIED = 0;
+    ENTITY_IS_ACTIVE_ACTIVE = 1;
+    ENTITY_IS_ACTIVE_DEACTIVATED = 2;
+}
+
+/*
+ * Indication if the Entity is moving in the simulation.
+ */
+enum EntityIsMoving
+{
+    ENTITY_IS_MOVING_UNSPECIFIED = 0;
+    ENTITY_IS_MOVING_STATIONARY = 1;
+    ENTITY_IS_MOVING_MOVING = 2;
+}
