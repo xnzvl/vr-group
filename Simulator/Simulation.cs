@@ -7,7 +7,7 @@ public class Simulation
     public event EventHandler<ISimulatedEntity>? SimulatedEntityAdded;
     public event EventHandler<ISimulatedEntity>? SimulatedEntityRemoved;
 
-    public uint Id;
+    public uint Id { get; private set; }
 
     private readonly Settings _settings;
     private readonly ConcurrentDictionary<uint, ISimulatedEntity> _entities;
@@ -54,13 +54,13 @@ public class Simulation
         return result;
     }
 
-    public Task Run()
+    public void Run(CancellationToken ct)
     {
         var previous = DateTime.Now;
         var options = new ParallelOptions { MaxDegreeOfParallelism = _settings.MaxDegreeOfParallelism };
         var sleepTime = TimeSpan.FromMilliseconds(1 / _settings.UpdateFrequency);
 
-        while (true)  // TODO: graceful shutdown
+        while (!ct.IsCancellationRequested)
         {
             var current = DateTime.Now;
             var delta = (current - previous).TotalMilliseconds;
