@@ -1,37 +1,55 @@
-﻿namespace Simulator;
+﻿using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Simulator.Options;
+
+namespace Simulator;
 
 class Program
 {
-    private static void Main(string[] args)
+    private static void Main()
     {
-        Console.WriteLine("Starting...");
+        var services = new ServiceCollection();
+        ConfigureServices(services);
 
-        var settings = new Settings(50, 4);  // TODO: should be created from appsettings or something
+        services.AddSingleton<Simulation>();
+        services.AddSingleton<Application>();
 
-        var ctSource = new CancellationTokenSource();
-        var ct = ctSource.Token;
+        using var serviceProvider = services.BuildServiceProvider();
 
-        Console.CancelKeyPress += (sender, eventArgs) =>  // TODO: polish
-        {
-            ctSource.Cancel();  // TODO: polish (ideally avoid the warning)
-            eventArgs.Cancel = true;
-        };
+        serviceProvider.GetService<Application>()?.Start();
+    }
 
-        var simulation = new Simulation(settings);
-        var simulationRun = new CancellableMethod(simulation.Run, ct);
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        services.AddLogging(
+            builder =>
+            {
+                builder.AddConsole();
+                builder.AddDebug();
+            }
+        );
 
-        var simulationThread = new Thread(simulationRun.Invoke);
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(Directory.GetCurrentDirectory())
+            .AddJsonFile("appsettings.json", optional: false)
+            .Build();
 
-        try
-        {
-            simulationThread.Start();
-            simulationThread.Join();
-        }
-        finally
-        {
-            ctSource.Dispose();
-        }
+        AddUpdateOptions(services, configuration);
+    }
 
-        Console.WriteLine("Finished!");
+    private static void AddUpdateOptions(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<UpdateOptions>()
+            .Bind(configuration.GetSection(UpdateOptions.Section))
+            .Validate(
+                options => options.Frequency > 0,
+                $"{UpdateOptions.Section}.Frequency must be greater than zero"
+            )
+            .Validate(
+                options => options.MaxDegreeOfParallelism is null or > 0,
+                $"{UpdateOptions.Section}.MaxDegreeOfParallelism must be greater than zero if supplied"
+            )
+            .ValidateOnStart();
     }
 }
