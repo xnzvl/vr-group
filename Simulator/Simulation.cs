@@ -17,11 +17,12 @@ public class Simulation
     private readonly UpdateOptions _updateOptions;
     private readonly ConcurrentDictionary<uint, ISimulatedEntity> _entities;
 
-    public Simulation(ILogger<Simulation> logger, IOptions<UpdateOptions> updateOptions)
-    {
-        var randomBytes = new byte[sizeof(uint)];
-        Random.Shared.NextBytes(randomBytes);
-        ExerciseId = BitConverter.ToUInt32(randomBytes);  // TODO: convert to Options
+    public Simulation(
+            ILogger<Simulation> logger,
+            IOptions<UpdateOptions> updateOptions,
+            IOptions<ExerciseOptions> exerciseOptions
+    ) {
+        ExerciseId = exerciseOptions.Value.Id;
 
         _logger = logger;
         _updateOptions = updateOptions.Value;

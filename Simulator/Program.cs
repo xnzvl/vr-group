@@ -42,6 +42,7 @@ class Program
         AddUpdateOptions(services, configuration);
         AddEntityStateUpdateOptions(services, configuration);
         AddNetworkOptions(services, configuration);
+        AddExerciseOptions(services, configuration);
     }
 
     private static void AddUpdateOptions(IServiceCollection services, IConfiguration configuration)
@@ -87,5 +88,11 @@ class Program
                 $"{NetworkOptions.Section}.Port must be greater than zero"
             )
             .ValidateOnStart();
+    }
+
+    private static void AddExerciseOptions(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<ExerciseOptions>()
+            .Bind(configuration.GetSection(ExerciseOptions.Section));
     }
 }
