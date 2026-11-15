@@ -11,7 +11,7 @@ public class Simulation
     public event EventHandler<ISimulatedEntity>? SimulatedEntityAdded;
     public event EventHandler<ISimulatedEntity>? SimulatedEntityRemoved;
 
-    public uint Id { get; private set; }
+    public uint ExerciseId { get; private set; }
 
     private readonly ILogger<Simulation> _logger;
     private readonly UpdateOptions _updateOptions;
@@ -21,7 +21,7 @@ public class Simulation
     {
         var randomBytes = new byte[sizeof(uint)];
         Random.Shared.NextBytes(randomBytes);
-        Id = BitConverter.ToUInt32(randomBytes);
+        ExerciseId = BitConverter.ToUInt32(randomBytes);  // TODO: convert to Options
 
         _logger = logger;
         _updateOptions = updateOptions.Value;

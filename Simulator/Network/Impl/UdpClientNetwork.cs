@@ -1,6 +1,7 @@
 ﻿using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Net.Protocols.SSP;
 using ProtoBuf;
 using Simulator.Entities;
 using Simulator.Options;
@@ -10,6 +11,32 @@ namespace Simulator.Network.Impl;
 public sealed class UdpClientNetwork
     : INetwork, IDisposable
 {
+    private static ProtocolUnit CraftEntityStateUpdateProtocolUnit(uint exerciseId, ISimulatedEntity entity)
+    {
+        return new ProtocolUnit
+        {
+            Header = new PUHeader
+            {
+                ProtocolVersion = ProtocolVersion.ProtocolVersionSsp10,
+                PuType = PUType.PuTypeEntityStateUpdate,
+                Exercise = exerciseId
+            },
+            EntityStateUpdate = new EntityStateUpdate
+            {
+                EntityId = new SimulationAddressRecord
+                {
+                    EntityNumber = entity.Id,
+                    SimhostNumber = 0  // TODO: make it dependent on the machine
+                },
+                IsActive = entity.IsActive,
+                IsMoving = entity.IsMoving,
+                EntityPosition = entity.Position,
+                EntityVelocity = entity.Velocity,
+                Marking = entity.Marking
+            }
+        };
+    }
+
     private readonly ILogger<UdpClientNetwork> _logger;
     private readonly UdpClient _udpClient;
 
@@ -21,10 +48,10 @@ public sealed class UdpClientNetwork
         _udpClient = new UdpClient(options.Hostname, options.Port);
     }
 
-    public void IssueEntityStateUpdate(uint simulationId, ISimulatedEntity entity)  // TODO: async would be better
+    public void IssueEntityStateUpdate(uint exerciseId, ISimulatedEntity entity)  // TODO: async would be better
     {
         using var memoryStream = new MemoryStream();
-        Serializer.Serialize(memoryStream, entity);
+        Serializer.Serialize(memoryStream, CraftEntityStateUpdateProtocolUnit(exerciseId, entity));
 
         var serializedBytes = memoryStream.ToArray();
         _udpClient.Send(serializedBytes, serializedBytes.Length);

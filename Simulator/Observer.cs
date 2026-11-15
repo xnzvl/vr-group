@@ -33,7 +33,7 @@ public class Observer
 
     private void SimulatedEntityChangeHandler(object? sender, ISimulatedEntity entity)
     {
-        _network.IssueEntityStateUpdate(_simulation.Id, entity);
+        _network.IssueEntityStateUpdate(_simulation.ExerciseId, entity);
     }
 
     public void Run(CancellationToken ct)
@@ -81,7 +81,7 @@ public class Observer
 
         if (elapsed > esuInterval)
         {
-            _network.IssueEntityStateUpdate(_simulation.Id, entity);
+            _network.IssueEntityStateUpdate(_simulation.ExerciseId, entity);
             _lastEsuIssued[entity.Id] = DateTime.Now;
         }
     }
