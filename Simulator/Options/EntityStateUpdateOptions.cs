@@ -6,4 +6,4 @@ public record EntityStateUpdateOptions
 
     public int HeartbeatInterval { get; init; }
     public int MinimumInterval { get; init; }
-};
+}

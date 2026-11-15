@@ -1,6 +1,7 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Simulator.Network;
 using Simulator.Options;
 
 namespace Simulator;
@@ -12,6 +13,7 @@ class Program
         var services = new ServiceCollection();
         ConfigureServices(services);
 
+        services.AddSingleton<INetwork, UdpClientNetwork>();
         services.AddSingleton<Simulation>();
         services.AddSingleton<SimulationObserver>();
         services.AddSingleton<Application>();
@@ -38,6 +40,7 @@ class Program
 
         AddUpdateOptions(services, configuration);
         AddEntityStateUpdateOptions(services, configuration);
+        AddNetworkOptions(services, configuration);
     }
 
     private static void AddUpdateOptions(IServiceCollection services, IConfiguration configuration)
@@ -66,6 +69,21 @@ class Program
             .Validate(
                 options => options.MinimumInterval > 0,
                 $"{EntityStateUpdateOptions.Section}.MinimumInterval must be greater than zero"
+            )
+            .ValidateOnStart();
+    }
+
+    private static void AddNetworkOptions(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<NetworkOptions>()
+            .Bind(configuration.GetSection(NetworkOptions.Section))
+            .Validate(
+                options => !string.IsNullOrEmpty(options.Hostname),
+                $"{NetworkOptions.Section}.Hostname mustn't be null or empty"
+            )
+            .Validate(
+                options => options.Port > 0,  // TODO: this could be more strict
+                $"{NetworkOptions.Section}.Port must be greater than zero"
             )
             .ValidateOnStart();
     }
