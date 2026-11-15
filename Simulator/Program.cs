@@ -13,6 +13,7 @@ class Program
         ConfigureServices(services);
 
         services.AddSingleton<Simulation>();
+        services.AddSingleton<SimulationObserver>();
         services.AddSingleton<Application>();
 
         using var serviceProvider = services.BuildServiceProvider();
@@ -36,6 +37,7 @@ class Program
             .Build();
 
         AddUpdateOptions(services, configuration);
+        AddEntityStateUpdateOptions(services, configuration);
     }
 
     private static void AddUpdateOptions(IServiceCollection services, IConfiguration configuration)
@@ -49,6 +51,21 @@ class Program
             .Validate(
                 options => options.MaxDegreeOfParallelism is null or > 0,
                 $"{UpdateOptions.Section}.MaxDegreeOfParallelism must be greater than zero if supplied"
+            )
+            .ValidateOnStart();
+    }
+
+    private static void AddEntityStateUpdateOptions(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<EntityStateUpdateOptions>()
+            .Bind(configuration.GetSection(EntityStateUpdateOptions.Section))
+            .Validate(
+                options => options.HeartbeatInterval > 0,
+                $"{EntityStateUpdateOptions.Section}.HeartbeatInterval must be greater than zero"
+            )
+            .Validate(
+                options => options.MinimumInterval > 0,
+                $"{EntityStateUpdateOptions.Section}.MinimumInterval must be greater than zero"
             )
             .ValidateOnStart();
     }
