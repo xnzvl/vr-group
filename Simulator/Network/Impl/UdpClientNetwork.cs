@@ -2,9 +2,10 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using ProtoBuf;
+using Simulator.Entities;
 using Simulator.Options;
 
-namespace Simulator.Network;
+namespace Simulator.Network.Impl;
 
 public sealed class UdpClientNetwork
     : INetwork, IDisposable

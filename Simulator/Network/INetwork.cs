@@ -1,4 +1,6 @@
-﻿namespace Simulator.Network;
+﻿using Simulator.Entities;
+
+namespace Simulator.Network;
 
 public interface INetwork
 {

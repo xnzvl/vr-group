@@ -2,22 +2,23 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
+using Simulator.Entities;
 using Simulator.Network;
 using Simulator.Options;
 
 namespace Simulator;
 
-public class SimulationObserver
+public class Observer
 {
-    private readonly ILogger<SimulationObserver> _logger;
+    private readonly ILogger<Observer> _logger;
     private readonly EntityStateUpdateOptions _esuOptions;
     private readonly Simulation _simulation;
     private readonly INetwork _network;
 
     private readonly Dictionary<uint, DateTime> _lastEsuIssued;
 
-    public SimulationObserver(
-            ILogger<SimulationObserver> logger,
+    public Observer(
+            ILogger<Observer> logger,
             IOptions<EntityStateUpdateOptions> esuOptions,
             Simulation simulation,
             INetwork network

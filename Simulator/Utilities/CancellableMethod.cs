@@ -1,4 +1,4 @@
-﻿namespace Simulator;
+﻿namespace Simulator.Utilities;
 
 // TODO: doc type-safe approach (https://learn.microsoft.com/en-us/dotnet/standard/threading/creating-threads-and-passing-data-at-start-time)
 public class CancellableMethod

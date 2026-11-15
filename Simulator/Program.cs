@@ -2,6 +2,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Simulator.Network;
+using Simulator.Network.Impl;
 using Simulator.Options;
 
 namespace Simulator;
@@ -15,7 +16,7 @@ class Program
 
         services.AddSingleton<INetwork, UdpClientNetwork>();
         services.AddSingleton<Simulation>();
-        services.AddSingleton<SimulationObserver>();
+        services.AddSingleton<Observer>();
         services.AddSingleton<Application>();
 
         using var serviceProvider = services.BuildServiceProvider();

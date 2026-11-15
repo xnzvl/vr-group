@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Simulator.Entities;
 using Simulator.Options;
 
 namespace Simulator;
@@ -12,6 +13,7 @@ public class Simulation
 
     public uint Id { get; private set; }
 
+    private readonly ILogger<Simulation> _logger;
     private readonly UpdateOptions _updateOptions;
     private readonly ConcurrentDictionary<uint, ISimulatedEntity> _entities;
 
@@ -21,6 +23,7 @@ public class Simulation
         Random.Shared.NextBytes(randomBytes);
         Id = BitConverter.ToUInt32(randomBytes);
 
+        _logger = logger;
         _updateOptions = updateOptions.Value;
         _entities = new ConcurrentDictionary<uint, ISimulatedEntity>();
     }
@@ -59,6 +62,8 @@ public class Simulation
 
     public void Run(CancellationToken ct)
     {
+        _logger.LogInformation("Simulation started.");
+
         var options = new ParallelOptions();
         if (_updateOptions.MaxDegreeOfParallelism != null)
         {
@@ -82,6 +87,8 @@ public class Simulation
 
             Thread.Sleep(sleepTime);
         }
+
+        _logger.LogInformation("Simulation stopped.");
     }
 
     public IEnumerable<ISimulatedEntity> Observe()

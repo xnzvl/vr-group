@@ -1,6 +1,6 @@
 ﻿using Net.Protocols.SSP;
 
-namespace Simulator;
+namespace Simulator.Entities;
 
 public interface ISimulatedEntity
 {

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Simulator.Utilities;
 
 namespace Simulator;
 
@@ -7,10 +8,10 @@ public sealed class Application
 {
     private readonly ILogger<Application> _logger;
     private readonly Simulation _simulation;
-    private readonly SimulationObserver _observer;
+    private readonly Observer _observer;
     private readonly CancellationTokenSource _ctSource;
 
-    public Application(ILogger<Application> logger, Simulation simulation, SimulationObserver observer)
+    public Application(ILogger<Application> logger, Simulation simulation, Observer observer)
     {
         _logger = logger;
         _simulation = simulation;
