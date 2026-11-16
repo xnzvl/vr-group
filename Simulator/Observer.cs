@@ -12,6 +12,7 @@ public class Observer
 {
     private readonly ILogger<Observer> _logger;
     private readonly EntityStateUpdateOptions _esuOptions;
+    private readonly ParallelismOptions _parallelismOptions;
     private readonly Simulation _simulation;
     private readonly INetwork _network;
 
@@ -20,11 +21,13 @@ public class Observer
     public Observer(
             ILogger<Observer> logger,
             IOptions<EntityStateUpdateOptions> esuOptions,
+            IOptions<ParallelismOptions> parallelismOptions,
             Simulation simulation,
             INetwork network
     ) {
         _logger = logger;
         _esuOptions = esuOptions.Value;
+        _parallelismOptions = parallelismOptions.Value;
         _simulation = simulation;
         _network = network;
 
@@ -43,14 +46,17 @@ public class Observer
         _simulation.EntityAdded += EntityChangeHandler;
         _simulation.EntityRemoved += EntityChangeHandler;
 
+        var parallelOptions = new ParallelOptions
+        {
+            CancellationToken = ct,
+            MaxDegreeOfParallelism = _parallelismOptions.MaxDegree
+        };
+
         while (!ct.IsCancellationRequested)
         {
             await Parallel.ForEachAsync(
-                _simulation.Observe(),
-                async (entity, _) =>
-                {
-                    await ManageEntityStateUpdate(entity);
-                }
+                _simulation.Observe(), parallelOptions,
+                async (entity, _) => await ManageEntityStateUpdate(entity)
             );
 
             await Task.Delay(_esuOptions.MinimumInterval, ct);

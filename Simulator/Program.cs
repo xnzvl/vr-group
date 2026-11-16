@@ -42,6 +42,7 @@ class Program
         AddEntityStateUpdateOptions(services, configuration);
         AddNetworkOptions(services, configuration);
         AddExerciseOptions(services, configuration);
+        AddParallelismOptions(services, configuration);
     }
 
     private static void AddUpdateOptions(IServiceCollection services, IConfiguration configuration)
@@ -93,5 +94,16 @@ class Program
     {
         services.AddOptions<ExerciseOptions>()
             .Bind(configuration.GetSection(ExerciseOptions.Section));
+    }
+
+    private static void AddParallelismOptions(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<ParallelismOptions>()
+            .Bind(configuration.GetSection(ParallelismOptions.Section))
+            .Validate(
+                options => options.MaxDegree > 0,
+                $"{ParallelismOptions.Section}.MaxDegree must be greater than zero"
+            )
+            .ValidateOnStart();
     }
 }
