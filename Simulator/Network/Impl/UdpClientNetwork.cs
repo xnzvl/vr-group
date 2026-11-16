@@ -37,7 +37,7 @@ public sealed class UdpClientNetwork
         };
     }
 
-    private readonly ILogger<UdpClientNetwork> _logger;
+    private readonly ILogger<UdpClientNetwork> _logger;  // TODO: use it
     private readonly UdpClient _udpClient;
 
     public UdpClientNetwork(ILogger<UdpClientNetwork> logger, IOptions<NetworkOptions> networkOptions)
@@ -48,13 +48,13 @@ public sealed class UdpClientNetwork
         _udpClient = new UdpClient(options.Hostname, options.Port);
     }
 
-    public void IssueEntityStateUpdate(uint exerciseId, ISimulatedEntity entity)  // TODO: async would be better
+    public async Task IssueEntityStateUpdateAsync(uint exerciseId, ISimulatedEntity entity)
     {
         using var memoryStream = new MemoryStream();
         Serializer.Serialize(memoryStream, CraftEntityStateUpdateProtocolUnit(exerciseId, entity));
 
         var serializedBytes = memoryStream.ToArray();
-        _udpClient.Send(serializedBytes, serializedBytes.Length);
+        await _udpClient.SendAsync(serializedBytes, serializedBytes.Length);
     }
 
     public void Dispose()

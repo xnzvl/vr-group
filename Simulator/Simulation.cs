@@ -8,8 +8,11 @@ namespace Simulator;
 
 public class Simulation
 {
-    public event EventHandler<ISimulatedEntity>? SimulatedEntityAdded;
-    public event EventHandler<ISimulatedEntity>? SimulatedEntityRemoved;
+    public delegate Task EventTaskHandler<in TEventArgs>(object sender, TEventArgs e)
+        where TEventArgs : allows ref struct;
+
+    public event EventTaskHandler<ISimulatedEntity>? EntityAdded;
+    public event EventTaskHandler<ISimulatedEntity>? EntityRemoved;
 
     public uint ExerciseId { get; private set; }
 
@@ -31,12 +34,12 @@ public class Simulation
 
     protected virtual void OnSimulatedEntityAdded(ISimulatedEntity e)
     {
-        SimulatedEntityAdded?.Invoke(this, e);
+        EntityAdded?.Invoke(this, e);
     }
 
     protected virtual void OnSimulatedEntityRemoved(ISimulatedEntity e)
     {
-        SimulatedEntityRemoved?.Invoke(this, e);
+        EntityRemoved?.Invoke(this, e);
     }
 
     public bool AddSubject(ISimulatedEntity entity)
@@ -61,7 +64,7 @@ public class Simulation
         return result;
     }
 
-    public void Run(CancellationToken ct)
+    public Task Run(CancellationToken ct)
     {
         _logger.LogInformation("Simulation started.");
 
@@ -80,8 +83,8 @@ public class Simulation
             var delta = (current - previous).TotalMilliseconds;
 
             Parallel.ForEach(
-                _entities, options,
-                entityKeyValue => entityKeyValue.Value.Update(delta)  // TODO: try-catch
+                _entities.Values, options,
+                entity => entity.Update(delta)  // TODO: try-catch
             );
 
             previous = current;
@@ -90,6 +93,7 @@ public class Simulation
         }
 
         _logger.LogInformation("Simulation stopped.");
+        return Task.CompletedTask;
     }
 
     public IEnumerable<ISimulatedEntity> Observe()

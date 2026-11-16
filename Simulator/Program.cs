@@ -9,7 +9,7 @@ namespace Simulator;
 
 class Program
 {
-    private static void Main()
+    private static async Task Main()
     {
         var services = new ServiceCollection();
         ConfigureServices(services);
@@ -19,9 +19,8 @@ class Program
         services.AddSingleton<Observer>();
         services.AddSingleton<Application>();
 
-        using var serviceProvider = services.BuildServiceProvider();
-
-        serviceProvider.GetService<Application>()?.Start();
+        await using var serviceProvider = services.BuildServiceProvider();
+        await serviceProvider.GetService<Application>()!.Start();
     }
 
     private static void ConfigureServices(IServiceCollection services)

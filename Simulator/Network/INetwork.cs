@@ -4,5 +4,5 @@ namespace Simulator.Network;
 
 public interface INetwork
 {
-    public void IssueEntityStateUpdate(uint exerciseId, ISimulatedEntity entity);
+    public Task IssueEntityStateUpdateAsync(uint exerciseId, ISimulatedEntity entity);
 }

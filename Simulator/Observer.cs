@@ -31,35 +31,38 @@ public class Observer
         _lastEsuIssued = new Dictionary<uint, DateTime>();
     }
 
-    private void SimulatedEntityChangeHandler(object? sender, ISimulatedEntity entity)
+    private async Task EntityChangeHandler(object? sender, ISimulatedEntity entity)
     {
-        _network.IssueEntityStateUpdate(_simulation.ExerciseId, entity);
+        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
     }
 
-    public void Run(CancellationToken ct)
+    public async Task Run(CancellationToken ct)
     {
         _logger.LogInformation("Observation started.");
 
-        _simulation.SimulatedEntityAdded += SimulatedEntityChangeHandler;
-        _simulation.SimulatedEntityRemoved += SimulatedEntityChangeHandler;
+        _simulation.EntityAdded += EntityChangeHandler;
+        _simulation.EntityRemoved += EntityChangeHandler;
 
         while (!ct.IsCancellationRequested)
         {
-            foreach (var entity in _simulation.Observe())
-            {
-                ManageEntityStateUpdate(entity);
-            }
+            await Parallel.ForEachAsync(
+                _simulation.Observe(),
+                async (entity, _) =>
+                {
+                    await ManageEntityStateUpdate(entity);
+                }
+            );
 
-            Thread.Sleep(_esuOptions.MinimumInterval);
+            await Task.Delay(_esuOptions.MinimumInterval, ct);
         }
 
-        _simulation.SimulatedEntityAdded -= SimulatedEntityChangeHandler;
-        _simulation.SimulatedEntityRemoved -= SimulatedEntityChangeHandler;
+        _simulation.EntityAdded -= EntityChangeHandler;
+        _simulation.EntityRemoved -= EntityChangeHandler;
 
         _logger.LogInformation("Observation stopped.");
     }
 
-    private void ManageEntityStateUpdate(ISimulatedEntity entity)
+    private async Task ManageEntityStateUpdate(ISimulatedEntity entity)
     {
         int esuInterval;
         switch (entity.IsMoving)
@@ -81,7 +84,7 @@ public class Observer
 
         if (elapsed > esuInterval)
         {
-            _network.IssueEntityStateUpdate(_simulation.ExerciseId, entity);
+            await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
             _lastEsuIssued[entity.Id] = DateTime.Now;
         }
     }

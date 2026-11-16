@@ -1,5 +1,4 @@
 ﻿using Microsoft.Extensions.Logging;
-using Simulator.Utilities;
 
 namespace Simulator;
 
@@ -26,7 +25,7 @@ public sealed class Application
         eventArgs.Cancel = true;
     }
 
-    public void Start()
+    public async Task Start()
     {
         _logger.LogInformation("Starting application...");
 
@@ -34,17 +33,11 @@ public sealed class Application
 
         var ct = _ctSource.Token;
 
-        var simulationRunMethod = new CancellableMethod(_simulation.Run, ct);
-        var simulationThread = new Thread(simulationRunMethod.Invoke);
+        var simulationTask = Task.Run(() => _simulation.Run(ct), ct);
+        var observerTask = Task.Run(() => _observer.Run(ct), ct);
 
-        var observerRunMethod = new CancellableMethod(_observer.Run, ct);
-        var observerThread = new Thread(observerRunMethod.Invoke);
-
-        simulationThread.Start();
-        observerThread.Start();
-
-        simulationThread.Join();
-        observerThread.Join();
+        await simulationTask;
+        await observerTask;
 
         _logger.LogInformation("Application terminated.");
     }
