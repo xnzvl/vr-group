@@ -23,7 +23,7 @@ Position and velocity shall be represented using the [`2.3.3 Vector Record`](#23
 
 Simulate movement of the entity, where its velocity is set randomly (basic version) or keyboard (advanced version).
 
-Every two seconds, randomly select one velocity component (`x` or `y`) and assign it a random value in the range $<-1.0,1.0>$ every two seconds.
+Every two seconds, randomly select one velocity component (`x` or `y`) and assign it a random value in the range $<-1.0,1.0>$.
 Every ten seconds, enter a stationary period lasting five seconds, during which both velocity components are set to zero.
 
 Manual entity movement will read cursor keys (up, down, left, right) and affect velocity of entity in following way:
