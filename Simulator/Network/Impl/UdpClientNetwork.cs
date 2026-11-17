@@ -43,9 +43,7 @@ public sealed class UdpClientNetwork
     public UdpClientNetwork(ILogger<UdpClientNetwork> logger, IOptions<NetworkOptions> networkOptions)
     {
         _logger = logger;
-
-        var options = networkOptions.Value;
-        _udpClient = new UdpClient(options.Hostname, options.Port);
+        _udpClient = new UdpClient(networkOptions.Value.Hostname, networkOptions.Value.Port);
     }
 
     public async Task IssueEntityStateUpdateAsync(uint exerciseId, ISimulatedEntity entity)

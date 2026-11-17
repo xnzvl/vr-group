@@ -18,7 +18,7 @@ public class Simulation
     private readonly ILogger<Simulation> _logger;
     private readonly ParallelismOptions _parallelismOptions;
     private readonly UpdateOptions _updateOptions;
-    private readonly ConcurrentDictionary<uint, ISimulatedEntity> _entities;
+    private readonly ConcurrentDictionary<uint, ISimulatedEntity> _entities = new();
 
     public Simulation(
             ILogger<Simulation> logger,
@@ -31,7 +31,6 @@ public class Simulation
         _logger = logger;
         _parallelismOptions = parallelismOptions.Value;
         _updateOptions = updateOptions.Value;
-        _entities = new ConcurrentDictionary<uint, ISimulatedEntity>();
     }
 
     protected virtual void OnEntityAdded(ISimulatedEntity e)

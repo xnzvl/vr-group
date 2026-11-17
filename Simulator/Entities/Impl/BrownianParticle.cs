@@ -11,8 +11,8 @@ public class BrownianParticle
     public EntityIsActive IsActive => EntityIsActive.EntityIsActiveActive;
     public EntityIsMoving IsMoving => EntityIsMoving.EntityIsMovingMoving;
 
-    public VectorRecord Position { get; private set; } = new VectorRecord{ X = 0, Y = 0, Z = 0 };
-    public VectorRecord Velocity { get; private set;  } = new VectorRecord{ X = 0, Y = 0, Z = 0 };
+    public VectorRecord Position { get; private set; } = new() { X = 0, Y = 0, Z = 0 };
+    public VectorRecord Velocity { get; private set;  } = new() { X = 0, Y = 0, Z = 0 };
 
     public string Marking { get; }
 

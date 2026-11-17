@@ -9,14 +9,13 @@ public sealed class Application
     private readonly ILogger<Application> _logger;
     private readonly Simulation _simulation;
     private readonly Observer _observer;
-    private readonly CancellationTokenSource _ctSource;
+    private readonly CancellationTokenSource _ctSource = new();
 
     public Application(ILogger<Application> logger, Simulation simulation, Observer observer)
     {
         _logger = logger;
         _simulation = simulation;
         _observer = observer;
-        _ctSource = new CancellationTokenSource();
     }
 
     public async Task Start()

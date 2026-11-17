@@ -16,7 +16,7 @@ public class Observer
     private readonly Simulation _simulation;
     private readonly INetwork _network;
 
-    private readonly Dictionary<uint, DateTime> _lastEsuIssued;
+    private readonly Dictionary<uint, DateTime> _lastEsuIssued = new();
 
     public Observer(
             ILogger<Observer> logger,
@@ -30,8 +30,6 @@ public class Observer
         _parallelismOptions = parallelismOptions.Value;
         _simulation = simulation;
         _network = network;
-
-        _lastEsuIssued = new Dictionary<uint, DateTime>();
 
         _simulation.EntityAdded += EntityAddedHandler;
         _simulation.EntityRemoved += EntityRemovedHandler;
