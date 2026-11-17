@@ -32,19 +32,28 @@ public class Observer
         _network = network;
 
         _lastEsuIssued = new Dictionary<uint, DateTime>();
+
+        _simulation.EntityAdded += EntityAddedHandler;
+        _simulation.EntityRemoved += EntityRemovedHandler;
     }
 
-    private async Task EntityChangeHandler(object? sender, ISimulatedEntity entity)
+    private async Task EntityAddedHandler(object? sender, ISimulatedEntity entity)
     {
         await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
+        _lastEsuIssued[entity.Id] = DateTime.Now;
+        _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");  // TODO: note logging
+    }
+
+    private async Task EntityRemovedHandler(object? sender, ISimulatedEntity entity)
+    {
+        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
+        _lastEsuIssued.Remove(entity.Id);
+        _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");  // TODO: note logging
     }
 
     public async Task Run(CancellationToken ct)
     {
-        _logger.LogInformation("Observation started.");
-
-        _simulation.EntityAdded += EntityChangeHandler;
-        _simulation.EntityRemoved += EntityChangeHandler;
+        _logger.LogInformation("Starting observation...");
 
         var parallelOptions = new ParallelOptions
         {
@@ -52,18 +61,22 @@ public class Observer
             MaxDegreeOfParallelism = _parallelismOptions.MaxDegree
         };
 
-        while (!ct.IsCancellationRequested)
+        try
         {
-            await Parallel.ForEachAsync(
-                _simulation.Observe(), parallelOptions,
-                async (entity, _) => await ManageEntityStateUpdate(entity)
-            );
+            while (!ct.IsCancellationRequested)
+            {
+                await Parallel.ForEachAsync(
+                    _simulation.Observe(), parallelOptions,
+                    async (entity, _) => await ManageEntityStateUpdate(entity)
+                );
 
-            await Task.Delay(_esuOptions.MinimumInterval, ct);
+                await Task.Delay(_esuOptions.MinimumInterval, ct);
+            }
         }
-
-        _simulation.EntityAdded -= EntityChangeHandler;
-        _simulation.EntityRemoved -= EntityChangeHandler;
+        catch (TaskCanceledException)
+        {
+            // Swallowing the exception on purpose.
+        }
 
         _logger.LogInformation("Observation stopped.");
     }

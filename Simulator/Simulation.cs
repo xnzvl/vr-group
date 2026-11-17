@@ -8,8 +8,7 @@ namespace Simulator;
 
 public class Simulation
 {
-    public delegate Task EventTaskHandler<in TEventArgs>(object sender, TEventArgs e)
-        where TEventArgs : allows ref struct;
+    public delegate Task EventTaskHandler<in TEventArgs>(object sender, TEventArgs e);
 
     public event EventTaskHandler<ISimulatedEntity>? EntityAdded;
     public event EventTaskHandler<ISimulatedEntity>? EntityRemoved;
@@ -67,36 +66,40 @@ public class Simulation
         return result;
     }
 
-    public Task Run(CancellationToken ct)
+    public async Task Run(CancellationToken ct)
     {
         _logger.LogInformation("Simulation started.");
 
+        var sleepTime = TimeSpan.FromMilliseconds(1 / _updateOptions.Frequency);
+        var previous = DateTime.Now;
         var parallelOptions = new ParallelOptions
         {
-            CancellationToken = ct,
             MaxDegreeOfParallelism = _parallelismOptions.MaxDegree
         };
 
-        var sleepTime = TimeSpan.FromMilliseconds(1 / _updateOptions.Frequency);
-        var previous = DateTime.Now;
-
-        while (!ct.IsCancellationRequested)
+        try
         {
-            var current = DateTime.Now;
-            var delta = (current - previous).TotalMilliseconds;
+            while (!ct.IsCancellationRequested)
+            {
+                var current = DateTime.Now;
+                var delta = (current - previous).TotalSeconds;
 
-            Parallel.ForEach(
-                _entities.Values, parallelOptions,
-                entity => entity.Update(delta)  // TODO: try-catch
-            );
+                Parallel.ForEach(
+                    _entities.Values, parallelOptions,
+                    entity => entity.Update(delta)  // TODO: try-catch
+                );
 
-            previous = current;
+                previous = current;
 
-            Thread.Sleep(sleepTime);
+                await Task.Delay(sleepTime, ct);
+            }
+        }
+        catch (TaskCanceledException)
+        {
+            // Swallowing the exception on purpose.
         }
 
         _logger.LogInformation("Simulation stopped.");
-        return Task.CompletedTask;
     }
 
     public IEnumerable<ISimulatedEntity> Observe()

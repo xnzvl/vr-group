@@ -18,13 +18,6 @@ public sealed class Application
         _ctSource = new CancellationTokenSource();
     }
 
-    private void HandleCancelKeyPress(object? _, ConsoleCancelEventArgs eventArgs)
-    {
-        _logger.LogInformation("Terminating application...");
-        _ctSource.Cancel();
-        eventArgs.Cancel = true;
-    }
-
     public async Task Start()
     {
         _logger.LogInformation("Starting application...");
@@ -33,13 +26,20 @@ public sealed class Application
 
         var ct = _ctSource.Token;
 
-        var simulationTask = Task.Run(() => _simulation.Run(ct), ct);
         var observerTask = Task.Run(() => _observer.Run(ct), ct);
+        var simulationTask = Task.Run(() => _simulation.Run(ct), ct);
 
-        await simulationTask;
         await observerTask;
+        await simulationTask;
 
         _logger.LogInformation("Application terminated.");
+    }
+
+    private void HandleCancelKeyPress(object? _, ConsoleCancelEventArgs eventArgs)
+    {
+        _logger.LogInformation("Terminating application...");
+        _ctSource.Cancel();
+        eventArgs.Cancel = true;
     }
 
     public void Dispose()
