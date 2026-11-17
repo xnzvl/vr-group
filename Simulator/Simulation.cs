@@ -34,33 +34,33 @@ public class Simulation
         _entities = new ConcurrentDictionary<uint, ISimulatedEntity>();
     }
 
-    protected virtual void OnSimulatedEntityAdded(ISimulatedEntity e)
+    protected virtual void OnEntityAdded(ISimulatedEntity e)
     {
         EntityAdded?.Invoke(this, e);
     }
 
-    protected virtual void OnSimulatedEntityRemoved(ISimulatedEntity e)
+    protected virtual void OnEntityRemoved(ISimulatedEntity e)
     {
         EntityRemoved?.Invoke(this, e);
     }
 
-    public bool AddSubject(ISimulatedEntity entity)
+    public bool AddEntity(ISimulatedEntity entity)
     {
         var result = _entities.TryAdd(entity.Id, entity);
         if (result)
         {
-            OnSimulatedEntityAdded(entity);
+            OnEntityAdded(entity);
         }
 
         return result;
     }
 
-    public bool RemoveSubject(uint entityId)
+    public bool RemoveEntity(uint entityId)
     {
         var result = _entities.TryRemove(entityId, out var entity);
         if (result)
         {
-            OnSimulatedEntityRemoved(entity!);
+            OnEntityRemoved(entity!);
         }
 
         return result;
