@@ -1,4 +1,5 @@
 ﻿using Microsoft.Extensions.Logging;
+using Simulator.Entities.Impl;
 
 namespace Simulator;
 
@@ -29,6 +30,8 @@ public sealed class Application
         var observerTask = Task.Run(() => _observer.Run(ct), ct);
         var simulationTask = Task.Run(() => _simulation.Run(ct), ct);
 
+        PopulateSimulation();
+
         await observerTask;
         await simulationTask;
 
@@ -40,6 +43,11 @@ public sealed class Application
         _logger.LogInformation("Terminating application...");
         _ctSource.Cancel();
         eventArgs.Cancel = true;
+    }
+
+    private void PopulateSimulation()
+    {
+        _simulation.AddEntity(new BrownianParticle(0, "Brownian Particle"));
     }
 
     public void Dispose()
