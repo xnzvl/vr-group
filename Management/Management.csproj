@@ -7,4 +7,9 @@
         <Nullable>enable</Nullable>
     </PropertyGroup>
 
+    <ItemGroup>
+      <PackageReference Include="protobuf-net" Version="3.4.40" />
+      <PackageReference Include="System.CommandLine" Version="3.0.0" />
+    </ItemGroup>
+
 </Project>
