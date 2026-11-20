@@ -7,7 +7,7 @@ using Simulator.Options;
 
 namespace Simulator;
 
-class Program
+internal static class Program
 {
     private static async Task Main()
     {
