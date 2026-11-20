@@ -37,16 +37,16 @@ public class Observer
 
     private async Task EntityAddedHandler(object? sender, ISimulatedEntity entity)
     {
-        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
         _lastEsuIssued[entity.Id] = DateTime.Now;
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");  // TODO: note logging
+        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
     }
 
     private async Task EntityRemovedHandler(object? sender, ISimulatedEntity entity)
     {
-        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
         _lastEsuIssued.Remove(entity.Id);
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");  // TODO: note logging
+        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
     }
 
     public async Task Run(CancellationToken ct)
