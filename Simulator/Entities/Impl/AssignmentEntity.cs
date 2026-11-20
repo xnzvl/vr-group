@@ -1,39 +1,30 @@
 ﻿using Net.Protocols.SSP;
-using Simulator.Utilities;
 
 namespace Simulator.Entities.Impl;
 
 public class AssignmentEntity  // TODO: come up with a proper self-explanatory name
-    : ISimulatedEntity
+    : MovingEntity
 {
     private const int MovingPeriod = 10;
     private const int StationaryPeriod = 5;
     private const int VelocityChangeInterval = 2;
 
-    public uint Id { get; }
-
-    public EntityIsActive IsActive => EntityIsActive.EntityIsActiveActive;
-    public EntityIsMoving IsMoving { get; private set; } = EntityIsMoving.EntityIsMovingMoving;
-
-    public VectorRecord Position { get; private set; } = new() { X = 0, Y = 0, Z = 0 };
-    public VectorRecord Velocity { get; private set; }
-
-    public string Marking { get; }
-
-    private readonly Random _random = new();
+    private readonly Random _random;
 
     private double _deltaAccumulator = 0;
     private double _velocityDeltaAccumulator = 0;
  
-    public AssignmentEntity(uint id, string marking)
+    public AssignmentEntity(uint id, string marking, Random random)
+        : base(id, marking)
     {
-        Id = id;
-        Marking = marking;
-
+        IsActive = EntityIsActive.EntityIsActiveActive;
+        IsMoving = EntityIsMoving.EntityIsMovingMoving;
         Velocity = GenerateRandomVelocity();
+
+        _random = random;
     }
 
-    public void Update(double delta)
+    public override void Update(double delta)
     {
         while (delta > 0)
         {
@@ -79,11 +70,6 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
             };
     }
 
-    private void Move(double delta)
-    {
-        Position = Position.Add(Velocity.Scale(delta));
-    }
-
     private double ConsumeStationaryDelta(double delta)
     {
         var maxStationaryDelta = StationaryPeriod - _deltaAccumulator;
@@ -108,7 +94,8 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
         var maxSameVelocityDelta = VelocityChangeInterval - _velocityDeltaAccumulator;
         var movingDelta = Math.Min(Math.Min(maxMovingDelta, maxSameVelocityDelta), delta);
 
-        Position = Position.Add(Velocity.Scale(movingDelta));
+        Move(movingDelta);
+
         _deltaAccumulator += movingDelta;
         _velocityDeltaAccumulator += movingDelta;
 
