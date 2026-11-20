@@ -6,6 +6,8 @@ namespace Simulator.Entities.Impl;
 public class BrownianParticle
     : ISimulatedEntity
 {
+    private const double VelocityChangeInterval = 0.5;
+
     public uint Id { get; }
 
     public EntityIsActive IsActive => EntityIsActive.EntityIsActiveActive;
@@ -16,7 +18,7 @@ public class BrownianParticle
 
     public string Marking { get; }
 
-    private DateTime _lastVelocityUpdate = DateTime.Now;
+    private double _deltaAccumulator = 0;
 
     public BrownianParticle(uint id, string marking)
     {
@@ -26,19 +28,24 @@ public class BrownianParticle
 
     public void Update(double delta)
     {
-        Position = Position.Add(Velocity.Scale(delta));
-
-        var now = DateTime.Now;
-        if (_lastVelocityUpdate.AddSeconds(0.5) < now)
+        while (delta > 0)
         {
-            Velocity = new VectorRecord
-            {
-                X = Random.Shared.NextDouble() * 2 - 1,
-                Y = Random.Shared.NextDouble() * 2 - 1,
-                Z = Random.Shared.NextDouble() * 2 - 1
-            };
+            var movingDelta = Math.Min(VelocityChangeInterval - _deltaAccumulator, delta);
+            
+            Position = Position.Add(Velocity.Scale(delta));
+            _deltaAccumulator += movingDelta;
+            delta -= movingDelta;
 
-            _lastVelocityUpdate = now;
+            if (_deltaAccumulator >= VelocityChangeInterval)
+            {
+                Velocity = new VectorRecord
+                {
+                    X = Random.Shared.NextDouble() * 2 - 1,
+                    Y = Random.Shared.NextDouble() * 2 - 1,
+                    Z = Random.Shared.NextDouble() * 2 - 1
+                };
+                _deltaAccumulator = 0;
+            }
         }
     }
 }
