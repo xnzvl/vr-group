@@ -3,8 +3,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
 using ProtoBuf;
+using Simulator.Configurations;
 using Simulator.Entities;
-using Simulator.Options;
 
 namespace Simulator.Network.Impl;
 

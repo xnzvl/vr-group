@@ -1,9 +1,9 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Simulator.Configurations;
 using Simulator.Network;
 using Simulator.Network.Impl;
-using Simulator.Options;
 
 namespace Simulator;
 

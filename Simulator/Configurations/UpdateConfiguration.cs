@@ -1,4 +1,4 @@
-﻿namespace Simulator.Options;
+﻿namespace Simulator.Configurations;
 
 public record UpdateConfiguration
 {

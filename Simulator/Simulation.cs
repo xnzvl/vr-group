@@ -1,8 +1,8 @@
 ﻿using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Simulator.Configurations;
 using Simulator.Entities;
-using Simulator.Options;
 
 namespace Simulator;
 

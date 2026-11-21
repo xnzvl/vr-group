@@ -2,9 +2,9 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
+using Simulator.Configurations;
 using Simulator.Entities;
 using Simulator.Network;
-using Simulator.Options;
 
 namespace Simulator;
 
