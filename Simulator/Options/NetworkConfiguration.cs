@@ -1,6 +1,6 @@
 ﻿namespace Simulator.Options;
 
-public record NetworkOptions
+public record NetworkConfiguration
 {
     public const string Section = "Network";
 

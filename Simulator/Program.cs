@@ -47,62 +47,62 @@ internal static class Program
 
     private static void AddUpdateOptions(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<UpdateOptions>()
-            .Bind(configuration.GetSection(UpdateOptions.Section))
+        services.AddOptions<UpdateConfiguration>()
+            .Bind(configuration.GetSection(UpdateConfiguration.Section))
             .Validate(
                 options => options.Frequency > 0,
-                $"{UpdateOptions.Section}.Frequency must be greater than zero"
+                $"{UpdateConfiguration.Section}.Frequency must be greater than zero"
             )
             .Validate(
                 options => options.MaxDegreeOfParallelism is null or > 0,
-                $"{UpdateOptions.Section}.MaxDegreeOfParallelism must be greater than zero if supplied"
+                $"{UpdateConfiguration.Section}.MaxDegreeOfParallelism must be greater than zero if supplied"
             )
             .ValidateOnStart();
     }
 
     private static void AddEntityStateUpdateOptions(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<EntityStateUpdateOptions>()
-            .Bind(configuration.GetSection(EntityStateUpdateOptions.Section))
+        services.AddOptions<EntityStateUpdateConfiguration>()
+            .Bind(configuration.GetSection(EntityStateUpdateConfiguration.Section))
             .Validate(
                 options => options.HeartbeatInterval > 0,
-                $"{EntityStateUpdateOptions.Section}.HeartbeatInterval must be greater than zero"
+                $"{EntityStateUpdateConfiguration.Section}.HeartbeatInterval must be greater than zero"
             )
             .Validate(
                 options => options.MinimumInterval > 0,
-                $"{EntityStateUpdateOptions.Section}.MinimumInterval must be greater than zero"
+                $"{EntityStateUpdateConfiguration.Section}.MinimumInterval must be greater than zero"
             )
             .ValidateOnStart();
     }
 
     private static void AddNetworkOptions(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<NetworkOptions>()
-            .Bind(configuration.GetSection(NetworkOptions.Section))
+        services.AddOptions<NetworkConfiguration>()
+            .Bind(configuration.GetSection(NetworkConfiguration.Section))
             .Validate(
                 options => !string.IsNullOrEmpty(options.Hostname),
-                $"{NetworkOptions.Section}.Hostname mustn't be null or empty"
+                $"{NetworkConfiguration.Section}.Hostname mustn't be null or empty"
             )
             .Validate(
                 options => options.Port > 0,  // TODO: this could be more strict
-                $"{NetworkOptions.Section}.Port must be greater than zero"
+                $"{NetworkConfiguration.Section}.Port must be greater than zero"
             )
             .ValidateOnStart();
     }
 
     private static void AddExerciseOptions(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<ExerciseOptions>()
-            .Bind(configuration.GetSection(ExerciseOptions.Section));
+        services.AddOptions<ExerciseConfiguration>()
+            .Bind(configuration.GetSection(ExerciseConfiguration.Section));
     }
 
     private static void AddParallelismOptions(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<ParallelismOptions>()
-            .Bind(configuration.GetSection(ParallelismOptions.Section))
+        services.AddOptions<ParallelismConfiguration>()
+            .Bind(configuration.GetSection(ParallelismConfiguration.Section))
             .Validate(
                 options => options.MaxDegree > 0,
-                $"{ParallelismOptions.Section}.MaxDegree must be greater than zero"
+                $"{ParallelismConfiguration.Section}.MaxDegree must be greater than zero"
             )
             .ValidateOnStart();
     }

@@ -1,6 +1,6 @@
 ﻿namespace Simulator.Options;
 
-public record ExerciseOptions
+public record ExerciseConfiguration
 {
     public const string Section = "Exercise";
 

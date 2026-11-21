@@ -11,8 +11,8 @@ namespace Simulator;
 public class Observer
 {
     private readonly ILogger<Observer> _logger;
-    private readonly EntityStateUpdateOptions _esuOptions;
-    private readonly ParallelismOptions _parallelismOptions;
+    private readonly EntityStateUpdateConfiguration _esuConfiguration;
+    private readonly ParallelismConfiguration _parallelismConfiguration;
     private readonly Simulation _simulation;
     private readonly INetwork _network;
 
@@ -20,14 +20,14 @@ public class Observer
 
     public Observer(
             ILogger<Observer> logger,
-            IOptions<EntityStateUpdateOptions> esuOptions,
-            IOptions<ParallelismOptions> parallelismOptions,
+            IOptions<EntityStateUpdateConfiguration> esuOptions,
+            IOptions<ParallelismConfiguration> parallelismOptions,
             Simulation simulation,
             INetwork network
     ) {
         _logger = logger;
-        _esuOptions = esuOptions.Value;
-        _parallelismOptions = parallelismOptions.Value;
+        _esuConfiguration = esuOptions.Value;
+        _parallelismConfiguration = parallelismOptions.Value;
         _simulation = simulation;
         _network = network;
 
@@ -56,7 +56,7 @@ public class Observer
         var parallelOptions = new ParallelOptions
         {
             CancellationToken = ct,
-            MaxDegreeOfParallelism = _parallelismOptions.MaxDegree
+            MaxDegreeOfParallelism = _parallelismConfiguration.MaxDegree
         };
 
         try
@@ -68,7 +68,7 @@ public class Observer
                     async (entity, _) => await ManageEntityStateUpdate(entity)
                 );
 
-                await Task.Delay(_esuOptions.MinimumInterval, ct);
+                await Task.Delay(_esuConfiguration.MinimumInterval, ct);
             }
         }
         catch (TaskCanceledException)
@@ -85,10 +85,10 @@ public class Observer
         switch (entity.IsMoving)
         {
             case EntityIsMoving.EntityIsMovingMoving:
-                esuInterval = _esuOptions.MinimumInterval;
+                esuInterval = _esuConfiguration.MinimumInterval;
                 break;
             case EntityIsMoving.EntityIsMovingStationary:
-                esuInterval = _esuOptions.HeartbeatInterval;
+                esuInterval = _esuConfiguration.HeartbeatInterval;
                 break;
             case EntityIsMoving.EntityIsMovingUnspecified:
                 return;

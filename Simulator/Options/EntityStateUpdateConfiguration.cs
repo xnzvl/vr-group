@@ -1,6 +1,6 @@
 ﻿namespace Simulator.Options;
 
-public record EntityStateUpdateOptions
+public record EntityStateUpdateConfiguration
 {
     public const string Section = "ESU";
 

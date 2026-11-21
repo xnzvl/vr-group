@@ -1,6 +1,6 @@
 ﻿namespace Simulator.Options;
 
-public record ParallelismOptions
+public record ParallelismConfiguration
 {
     public const string Section = "Parallelism";
 

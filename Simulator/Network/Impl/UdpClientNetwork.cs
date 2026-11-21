@@ -40,10 +40,10 @@ public sealed class UdpClientNetwork
     private readonly ILogger<UdpClientNetwork> _logger;  // TODO: use it
     private readonly UdpClient _udpClient;
 
-    public UdpClientNetwork(ILogger<UdpClientNetwork> logger, IOptions<NetworkOptions> networkOptions)
+    public UdpClientNetwork(ILogger<UdpClientNetwork> logger, IOptions<NetworkConfiguration> networkConfiguration)
     {
         _logger = logger;
-        _udpClient = new UdpClient(networkOptions.Value.Hostname, networkOptions.Value.Port);
+        _udpClient = new UdpClient(networkConfiguration.Value.Hostname, networkConfiguration.Value.Port);
     }
 
     public async Task IssueEntityStateUpdateAsync(uint exerciseId, ISimulatedEntity entity)

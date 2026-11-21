@@ -16,21 +16,21 @@ public class Simulation
     public uint ExerciseId { get; private set; }
 
     private readonly ILogger<Simulation> _logger;
-    private readonly ParallelismOptions _parallelismOptions;
-    private readonly UpdateOptions _updateOptions;
+    private readonly ParallelismConfiguration _parallelismConfiguration;
+    private readonly UpdateConfiguration _updateConfiguration;
     private readonly ConcurrentDictionary<uint, ISimulatedEntity> _entities = new();
 
     public Simulation(
             ILogger<Simulation> logger,
-            IOptions<ExerciseOptions> exerciseOptions,
-            IOptions<ParallelismOptions> parallelismOptions,
-            IOptions<UpdateOptions> updateOptions
+            IOptions<ExerciseConfiguration> exerciseOptions,
+            IOptions<ParallelismConfiguration> parallelismOptions,
+            IOptions<UpdateConfiguration> updateOptions
     ) {
         ExerciseId = exerciseOptions.Value.Id;
 
         _logger = logger;
-        _parallelismOptions = parallelismOptions.Value;
-        _updateOptions = updateOptions.Value;
+        _parallelismConfiguration = parallelismOptions.Value;
+        _updateConfiguration = updateOptions.Value;
     }
 
     protected virtual void OnEntityAdded(ISimulatedEntity e)
@@ -69,11 +69,11 @@ public class Simulation
     {
         _logger.LogInformation("Simulation started.");
 
-        var sleepTime = TimeSpan.FromMilliseconds(1 / _updateOptions.Frequency);
+        var sleepTime = TimeSpan.FromMilliseconds(1 / _updateConfiguration.Frequency);
         var previous = DateTime.Now;
         var parallelOptions = new ParallelOptions
         {
-            MaxDegreeOfParallelism = _parallelismOptions.MaxDegree
+            MaxDegreeOfParallelism = _parallelismConfiguration.MaxDegree
         };
 
         try
