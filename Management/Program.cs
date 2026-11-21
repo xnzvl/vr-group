@@ -1,10 +1,14 @@
 ﻿using System.CommandLine;
+using Management.Configurations;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Management;
 
 internal static class Program
 {
-    private static int Main(string[] args)
+    private static async Task Main(string[] args)
     {
         var rootCommand = new RootCommand(
             "Management application that listens for UDP SSP Protocol Units messages over UDP\n" +
@@ -21,7 +25,7 @@ internal static class Program
         };
         rootCommand.Add(hostArgument);
 
-        var portArgument = new Argument<int>("port")
+        var portArgument = new Argument<uint>("port")
         {
             Arity = ArgumentArity.ExactlyOne,
             Description = "Port number"
@@ -37,17 +41,67 @@ internal static class Program
         rootCommand.Add(exerciseArgument);
 
         rootCommand.SetAction(
-            parseResult =>
-            {
-                Console.WriteLine(
-                    $"HOST: {parseResult.GetValue(hostArgument)}, " +
-                    $"PORT: {parseResult.GetValue(portArgument)}, " +
-                    $"EXERCISE: {parseResult.GetValue(exerciseArgument)}"
-                );
-            }
+            parseResult => BuildRun(
+                parseResult.GetRequiredValue(hostArgument),
+                parseResult.GetValue(portArgument),
+                parseResult.GetValue(exerciseArgument)
+            )
         );
 
         var parseResult = rootCommand.Parse(args);
-        return parseResult.Invoke();
+        await parseResult.InvokeAsync();
+    }
+
+    private static async Task BuildRun(string hostname, uint port, uint exerciseId)  // TODO: rename
+    {
+        var services = new ServiceCollection();
+        ConfigureServices(services);
+        ManuallyAddReceiverOptions(services, hostname, port, exerciseId);
+
+        services.AddSingleton<Receiver>();
+        services.AddSingleton<Displayer>();
+        services.AddSingleton<Application>();
+
+        await using var serviceProvider = services.BuildServiceProvider();
+        await serviceProvider.GetService<Application>()!.Start();
+    }
+
+    private static void ConfigureServices(IServiceCollection services)
+    {
+        var configuration = new ConfigurationBuilder()
+            .SetBasePath(Directory.GetCurrentDirectory())
+            .AddJsonFile("appsettings.json", optional: false)
+            .Build();
+
+        AddDisplayConfiguration(services, configuration);
+    }
+
+    private static void AddDisplayConfiguration(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<DisplayConfiguration>()
+            .Bind(configuration.GetSection(DisplayConfiguration.Section))
+            .Validate(
+                options => options.RefreshInterval == 0,
+                $"{DisplayConfiguration.Section}.RefreshInterval mustn't be 0"
+            )
+            .ValidateOnStart();
+    }
+
+    private static void ManuallyAddReceiverOptions(
+            IServiceCollection services,
+            string hostname,
+            uint port,
+            uint exerciseId
+    ) {
+        var receiverOptions = Options.Create(
+            new ReceiverConfiguration
+            {
+                Host =  hostname,
+                Port = port,
+                ExerciseId = exerciseId
+            }
+        );
+
+        services.AddSingleton(receiverOptions);
     }
 }
