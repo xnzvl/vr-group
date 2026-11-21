@@ -1,5 +1,9 @@
 ﻿using System.CommandLine;
 using Management.Configurations;
+using Management.Displays;
+using Management.Displays.Impl;
+using Management.Receivers;
+using Management.Receivers.Impl;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
@@ -58,8 +62,8 @@ internal static class Program
         ConfigureServices(services);
         ManuallyAddReceiverOptions(services, hostname, port, exerciseId);
 
-        services.AddSingleton<Receiver>();
-        services.AddSingleton<Displayer>();
+        services.AddSingleton<IReceiver, UdpReceiver>();
+        services.AddSingleton<IDisplay, ConsoleDisplay>();
         services.AddSingleton<Application>();
 
         await using var serviceProvider = services.BuildServiceProvider();

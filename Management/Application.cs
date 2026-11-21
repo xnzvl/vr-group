@@ -1,16 +1,19 @@
+using Management.Displays;
+using Management.Receivers;
+
 namespace Management;
 
 public sealed class Application
     : IDisposable
 {
-    private readonly Displayer _displayer;
-    private readonly Receiver _receiver;
+    private readonly IDisplay _display;
+    private readonly IReceiver _receiver;
     private readonly CancellationTokenSource _ctSource = new();
 
-    public Application(Receiver receiver, Displayer displayer)
+    public Application(IReceiver receiver, IDisplay display)
     {
         _receiver = receiver;
-        _displayer = displayer;
+        _display = display;
     }
 
     public Task Start()
