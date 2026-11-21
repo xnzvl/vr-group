@@ -26,10 +26,10 @@ public sealed class Application
 
         var ct = _ctSource.Token;
 
+        PopulateSimulation();
+
         var observerTask = Task.Run(() => _observer.Run(ct), ct);
         var simulationTask = Task.Run(() => _simulation.Run(ct), ct);
-
-        PopulateSimulation();
 
         await observerTask;
         await simulationTask;
