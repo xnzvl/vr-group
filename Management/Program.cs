@@ -45,7 +45,7 @@ internal static class Program
         rootCommand.Add(exerciseArgument);
 
         rootCommand.SetAction(
-            parseResult => RunApplication(
+            parseResult => SetUpApplication(
                 parseResult.GetRequiredValue(hostArgument),
                 parseResult.GetValue(portArgument),
                 parseResult.GetValue(exerciseArgument)
@@ -56,7 +56,7 @@ internal static class Program
         await parseResult.InvokeAsync();
     }
 
-    private static async Task RunApplication(string hostname, int port, uint exerciseId)
+    private static async Task SetUpApplication(string hostname, int port, uint exerciseId)
     {
         var services = new ServiceCollection();
         ConfigureServices(services);
@@ -85,7 +85,7 @@ internal static class Program
         services.AddOptions<DisplayConfiguration>()
             .Bind(configuration.GetSection(DisplayConfiguration.Section))
             .Validate(
-                options => options.RefreshInterval == 0,
+                options => options.RefreshInterval != 0,
                 $"{DisplayConfiguration.Section}.RefreshInterval mustn't be 0"
             )
             .ValidateOnStart();

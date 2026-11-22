@@ -8,6 +8,7 @@ public sealed class Application
 {
     private readonly IDisplay _display;
     private readonly IReceiver _receiver;
+
     private readonly CancellationTokenSource _ctSource = new();
 
     public Application(IReceiver receiver, IDisplay display)
