@@ -16,9 +16,23 @@ public sealed class Application
         _display = display;
     }
 
-    public Task Start()
+    public async Task Start()
     {
-        return Task.CompletedTask;
+        Console.CancelKeyPress += HandleCancelKeyPress;
+
+        var ct = _ctSource.Token;
+
+        var displayTask = Task.Run(() => _display.StartAsync(ct), ct);
+        var receiverTask = Task.Run(() => _receiver.StartAsync(ct), ct);
+
+        await receiverTask;
+        await displayTask;
+    }
+
+    private void HandleCancelKeyPress(object? _, ConsoleCancelEventArgs eventArgs)
+    {
+        _ctSource.Cancel();
+        eventArgs.Cancel = true;
     }
 
     public void Dispose()

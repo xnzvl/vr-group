@@ -29,7 +29,7 @@ internal static class Program
         };
         rootCommand.Add(hostArgument);
 
-        var portArgument = new Argument<uint>("port")
+        var portArgument = new Argument<int>("port")
         {
             Arity = ArgumentArity.ExactlyOne,
             Description = "Port number"
@@ -45,7 +45,7 @@ internal static class Program
         rootCommand.Add(exerciseArgument);
 
         rootCommand.SetAction(
-            parseResult => BuildRun(
+            parseResult => RunApplication(
                 parseResult.GetRequiredValue(hostArgument),
                 parseResult.GetValue(portArgument),
                 parseResult.GetValue(exerciseArgument)
@@ -56,11 +56,11 @@ internal static class Program
         await parseResult.InvokeAsync();
     }
 
-    private static async Task BuildRun(string hostname, uint port, uint exerciseId)  // TODO: rename
+    private static async Task RunApplication(string hostname, int port, uint exerciseId)
     {
         var services = new ServiceCollection();
         ConfigureServices(services);
-        ManuallyAddReceiverOptions(services, hostname, port, exerciseId);
+        ManuallyAddReceiverConfiguration(services, hostname, port, exerciseId);
 
         services.AddSingleton<IReceiver, UdpReceiver>();
         services.AddSingleton<IDisplay, ConsoleDisplay>();
@@ -91,10 +91,10 @@ internal static class Program
             .ValidateOnStart();
     }
 
-    private static void ManuallyAddReceiverOptions(
+    private static void ManuallyAddReceiverConfiguration(
             IServiceCollection services,
             string hostname,
-            uint port,
+            int port,
             uint exerciseId
     ) {
         var receiverOptions = Options.Create(
