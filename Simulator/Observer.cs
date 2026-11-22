@@ -97,7 +97,7 @@ public class Observer
         }
 
         var lastEsuIssued = _lastEsuIssued[entity.Id];
-        var elapsed = (lastEsuIssued - DateTime.Now).TotalMilliseconds;
+        var elapsed = (DateTime.Now - lastEsuIssued).TotalMilliseconds;
 
         if (elapsed > esuInterval)
         {
