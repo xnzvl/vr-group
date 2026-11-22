@@ -1,4 +1,5 @@
-﻿using System.Net.Sockets;
+﻿using System.Net;
+using System.Net.Sockets;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
@@ -37,13 +38,19 @@ public sealed class UdpClientNetwork
         };
     }
 
-    private readonly ILogger<UdpClientNetwork> _logger;  // TODO: use it
+    private readonly ILogger<UdpClientNetwork> _logger;  // TODO: use it or remove it
+    private readonly IPEndPoint _endpoint;
     private readonly UdpClient _udpClient;
 
     public UdpClientNetwork(ILogger<UdpClientNetwork> logger, IOptions<NetworkConfiguration> networkConfiguration)
     {
+        var configurationValue = networkConfiguration.Value;
+
         _logger = logger;
-        _udpClient = new UdpClient(networkConfiguration.Value.Hostname, networkConfiguration.Value.Port);
+        _endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Hostname), configurationValue.Port);
+        _udpClient = new UdpClient();
+
+        _logger.LogInformation($"UDP client targets: {_endpoint.Address}:{_endpoint.Port}");
     }
 
     public async Task IssueEntityStateUpdateAsync(uint exerciseId, ISimulatedEntity entity)
@@ -52,7 +59,7 @@ public sealed class UdpClientNetwork
         Serializer.Serialize(memoryStream, CraftEntityStateUpdateProtocolUnit(exerciseId, entity));
 
         var serializedBytes = memoryStream.ToArray();
-        await _udpClient.SendAsync(serializedBytes, serializedBytes.Length);
+        await _udpClient.SendAsync(serializedBytes, serializedBytes.Length, _endpoint);
     }
 
     public void Dispose()
