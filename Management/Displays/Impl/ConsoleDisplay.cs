@@ -8,6 +8,102 @@ namespace Management.Displays.Impl;
 public class ConsoleDisplay
     : IDisplay
 {
+    private const ConsoleColor InfoPrimaryColor = ConsoleColor.DarkYellow;
+    private const ConsoleColor InfoSecondaryColor = ConsoleColor.Yellow;
+
+    private const ConsoleColor PrimaryColor = ConsoleColor.DarkBlue;
+    private const ConsoleColor SecondaryColor = ConsoleColor.Blue;
+
+    private const ConsoleColor HighlightColor = ConsoleColor.Yellow;
+    private const ConsoleColor LowlightColor = ConsoleColor.DarkGray;
+
+    private const int VectorDecimalDigits = 2;
+
+    private static string Indent(int level)
+    {
+        return new string(' ', level * 2);
+    }
+
+    private static void WriteSummary(EntityRecordsSummary summary)
+    {
+        if (summary.NewEntities.Count > 0)
+        {
+            WriteSection("NEW", summary.NewEntities);
+        }
+
+        WriteSection("ACTIVE", summary.KnownEntities);
+
+        if (summary.DeactivatedEntities.Count > 0)
+        {
+            WriteSection("DEACTIVATED", summary.DeactivatedEntities);
+        }
+        if (summary.LostEntities.Count > 0)
+        {
+            WriteSection("LOST", summary.LostEntities);
+        }
+
+        Console.WriteLine();
+    }
+
+    private static void WriteSection(string sectionName, ICollection<EntityStateUpdate> esuCollection)
+    {
+        Console.ForegroundColor = SecondaryColor;
+        Console.WriteLine($"{Indent(1)}{sectionName}");
+        Console.ResetColor();
+
+        if (esuCollection.Count > 0)
+        {
+            foreach (var esu in esuCollection)
+            {
+                WriteEntity(esu);
+            }
+        }
+        else
+        {
+            Console.ForegroundColor = LowlightColor;
+            Console.WriteLine($"{Indent(2)}No data.");
+            Console.ResetColor();
+        }
+    }
+
+    private static void WriteEntity(EntityStateUpdate esu)
+    {
+        Console.Write($"{Indent(2)}ID: ");
+        Console.ForegroundColor = HighlightColor;
+        Console.Write(esu.EntityId.SimhostNumber);
+        Console.ResetColor();
+        Console.Write("/");
+        Console.ForegroundColor = HighlightColor;
+        Console.Write(esu.EntityId.EntityNumber);
+        Console.ResetColor();
+
+        Console.Write(", MARKING: ");
+        Console.ForegroundColor = HighlightColor;
+        Console.Write(esu.Marking);
+        Console.ResetColor();
+
+        Console.Write(", POS: ");
+        Console.ForegroundColor = HighlightColor;
+        WriteVector(esu.EntityPosition);
+        Console.ResetColor();
+
+        Console.Write(", VEL: ");
+        Console.ForegroundColor = HighlightColor;
+        WriteVector(esu.EntityVelocity);
+        Console.ResetColor();
+
+        Console.WriteLine();
+    }
+
+    private static void WriteVector(VectorRecord vector)
+    {
+        Console.Write(
+            $"({Math.Round(vector.X, VectorDecimalDigits)}," +
+            $" {Math.Round(vector.Y, VectorDecimalDigits)}," +
+            $" {Math.Round(vector.Z, VectorDecimalDigits)})"
+        );
+    }
+
     private readonly IEntityRecords _entityRecords;
     private readonly ReceiverConfiguration _receiverConfiguration;
     private readonly TimeSpan _refreshInterval;
@@ -24,48 +120,40 @@ public class ConsoleDisplay
 
     public async Task StartAsync(CancellationToken ct)
     {
-        Console.WriteLine($"\nListening on {_receiverConfiguration.Host}:{_receiverConfiguration.Port}");
-        Console.WriteLine($"Exercise ID: {_receiverConfiguration.ExerciseId}");
+        WriteDisplayInfo();
 
         while (!ct.IsCancellationRequested)
         {
+            var now = DateTime.Now;
             var summary = _entityRecords.Summarize();
 
-            Console.WriteLine("\nNEW");
-            foreach (var esu in summary.NewEntities)
-            {
-                WriteEntity(esu);
-            }
+            Console.ForegroundColor = PrimaryColor;
+            Console.WriteLine($"TIME: {now.Hour}:{now.Minute}:{now.Second}.{now.Millisecond}");
+            Console.ResetColor();
 
-            Console.WriteLine("\nKNOWN");
-            foreach (var esu in summary.KnownEntities)
-            {
-                WriteEntity(esu);
-            }
-
-            Console.WriteLine("\nDEACTIVATED");
-            foreach (var esu in summary.DeactivatedEntities)
-            {
-                WriteEntity(esu);
-            }
-
-            Console.WriteLine("\nLOST");
-            foreach (var esu in summary.LostEntities)
-            {
-                WriteEntity(esu);
-            }
+            WriteSummary(summary);
 
             await Task.Delay(_refreshInterval, ct);
         }
     }
 
-    private static void WriteEntity(EntityStateUpdate esu)
+    private void WriteDisplayInfo()
     {
-        Console.WriteLine(
-            $"ID: {esu.EntityId.SimhostNumber}/{esu.EntityId.EntityNumber}, " +
-            $"MARKING: {esu.Marking}, " +
-            $"POS: ({Math.Round(esu.EntityPosition.X, 2)}, {Math.Round(esu.EntityPosition.Y, 2)}, {Math.Round(esu.EntityPosition.Z, 2)}), " +
-            $"VEL: ({Math.Round(esu.EntityVelocity.X, 2)}, {Math.Round(esu.EntityVelocity.Y, 2)}, {Math.Round(esu.EntityVelocity.Z, 2)})"
-        );
+        Console.ForegroundColor = InfoPrimaryColor;
+        Console.Write("\nListening on ");
+        Console.ForegroundColor = InfoSecondaryColor;
+        Console.Write($"{_receiverConfiguration.Host}");
+        Console.ForegroundColor = InfoPrimaryColor;
+        Console.Write(":");
+        Console.ForegroundColor = InfoSecondaryColor;
+        Console.WriteLine($"{_receiverConfiguration.Port}");
+        Console.ForegroundColor = InfoPrimaryColor;
+
+        Console.Write("Exercise ID: ");
+        Console.ForegroundColor = InfoSecondaryColor;
+        Console.WriteLine(_receiverConfiguration.ExerciseId);
+        Console.WriteLine();
+
+        Console.ResetColor();
     }
 }

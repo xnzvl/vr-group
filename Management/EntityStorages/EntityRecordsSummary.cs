@@ -4,8 +4,8 @@ namespace Management.EntityStorages;
 
 public record EntityRecordsSummary
 {
-    public required IEnumerable<EntityStateUpdate> NewEntities { get; init; }
-    public required IEnumerable<EntityStateUpdate> KnownEntities { get; init; }
-    public required IEnumerable<EntityStateUpdate> DeactivatedEntities { get; init; }
-    public required IEnumerable<EntityStateUpdate> LostEntities { get; init; }
+    public required ICollection<EntityStateUpdate> NewEntities { get; init; }
+    public required ICollection<EntityStateUpdate> KnownEntities { get; init; }
+    public required ICollection<EntityStateUpdate> DeactivatedEntities { get; init; }
+    public required ICollection<EntityStateUpdate> LostEntities { get; init; }
 }
