@@ -2,8 +2,8 @@
 using Management.Configurations;
 using Management.Displays;
 using Management.Displays.Impl;
-using Management.EntityStorages;
-using Management.EntityStorages.Impl;
+using Management.EntityRecords;
+using Management.EntityRecords.Impl;
 using Management.Receivers;
 using Management.Receivers.Impl;
 using Microsoft.Extensions.Configuration;
@@ -66,7 +66,7 @@ internal static class Program
 
         services.AddSingleton<IReceiver, UdpReceiver>();
         services.AddSingleton<IDisplay, ConsoleDisplay>();
-        services.AddSingleton<IEntityRecords, EntityRecords>();
+        services.AddSingleton<IEntityRecords, InMemoryEntityRecords>();
         services.AddSingleton<Application>();
 
         await using var serviceProvider = services.BuildServiceProvider();

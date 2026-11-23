@@ -1,6 +1,6 @@
 using Net.Protocols.SSP;
 
-namespace Management.EntityStorages;
+namespace Management.EntityRecords;
 
 public record EntityRecordsSummary
 {

@@ -3,9 +3,9 @@ using Management.Configurations;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
 
-namespace Management.EntityStorages.Impl;
+namespace Management.EntityRecords.Impl;
 
-public class EntityRecords
+public class InMemoryEntityRecords
     : IEntityRecords
 {
     private readonly Dictionary<(uint, uint), (EntityStateUpdate, EntityRecordsState, DateTime)> _entities = new();
@@ -13,7 +13,7 @@ public class EntityRecords
     private readonly Lock _storageLock = new();
     private readonly int _keepAlivePeriod;    
 
-    public EntityRecords(IOptions<EntityRecordsConfiguration> configuration)
+    public InMemoryEntityRecords(IOptions<EntityRecordsConfiguration> configuration)
     {
         _keepAlivePeriod = configuration.Value.KeepAlivePeriod;
     }

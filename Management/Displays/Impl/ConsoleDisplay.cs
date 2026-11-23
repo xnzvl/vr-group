@@ -1,5 +1,5 @@
 using Management.Configurations;
-using Management.EntityStorages;
+using Management.EntityRecords;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
 

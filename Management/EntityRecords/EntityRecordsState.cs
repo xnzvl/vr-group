@@ -1,4 +1,4 @@
-namespace Management.EntityStorages;
+namespace Management.EntityRecords;
 
 public enum EntityRecordsState
 {
