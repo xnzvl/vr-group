@@ -74,9 +74,7 @@ public class EntityStorage
                         _entities.Remove(id);
                         break;
                     case EntityStorageState.Lost:
-                        lostEntities.Add(esu);
-                        _entities.Remove(id);
-                        break;
+                        throw new NotImplementedException();
                     default:
                         throw new InvalidEnumArgumentException();
                 }

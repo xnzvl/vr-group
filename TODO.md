@@ -7,3 +7,8 @@
 - return int from main
   - return various exit codes if it makes sense
 - separate interfaces and implementations
+- Dispose pattern
+  - https://learn.microsoft.com/en-us/dotnet/standard/garbage-collection/implementing-dispose#base-class-with-managed-resources
+- refactor common stuff into a shared project?
+- catch exceptions that are likely to be thrown
+- rename Simulator:INetwork to Transmitter
