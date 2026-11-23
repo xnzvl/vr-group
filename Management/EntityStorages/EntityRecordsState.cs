@@ -1,6 +1,6 @@
 namespace Management.EntityStorages;
 
-public enum EntityStorageState
+public enum EntityRecordsState
 {
     New,
     Known,

@@ -5,15 +5,15 @@ using Net.Protocols.SSP;
 
 namespace Management.EntityStorages.Impl;
 
-public class EntityStorage
-    : IEntityStorage
+public class EntityRecords
+    : IEntityRecords
 {
-    private readonly Dictionary<(uint, uint), (EntityStateUpdate, EntityStorageState, DateTime)> _entities = new();
+    private readonly Dictionary<(uint, uint), (EntityStateUpdate, EntityRecordsState, DateTime)> _entities = new();
 
     private readonly Lock _storageLock = new();
     private readonly int _keepAlivePeriod;    
 
-    public EntityStorage(IOptions<EntityStoreConfiguration> configuration)
+    public EntityRecords(IOptions<EntityRecordsConfiguration> configuration)
     {
         _keepAlivePeriod = configuration.Value.KeepAlivePeriod;
     }
@@ -31,7 +31,7 @@ public class EntityStorage
             {
                 if (contained)
                 {
-                    _entities[id] = (esu, EntityStorageState.Deactivated, now);
+                    _entities[id] = (esu, EntityRecordsState.Deactivated, now);
                 }
             }
 
@@ -39,17 +39,17 @@ public class EntityStorage
             {
                 if (contained)
                 {
-                    _entities[id] = (esu, EntityStorageState.Known, now);
+                    _entities[id] = (esu, EntityRecordsState.Known, now);
                 }
                 else 
                 {
-                    _entities.TryAdd(id, (esu, EntityStorageState.New, now));
+                    _entities.TryAdd(id, (esu, EntityRecordsState.New, now));
                 }
             }
         }
     }
 
-    public EntityStorageSummary Summarize()
+    public EntityRecordsSummary Summarize()
     {
         var newEntities = new List<EntityStateUpdate>();
         var knownEntities = new List<EntityStateUpdate>();
@@ -62,18 +62,18 @@ public class EntityStorage
             {
                 switch (state)
                 {
-                    case EntityStorageState.New:
+                    case EntityRecordsState.New:
                         newEntities.Add(esu);
-                        _entities[id] = (esu, EntityStorageState.Known, lastUpdate);
+                        _entities[id] = (esu, EntityRecordsState.Known, lastUpdate);
                         break;
-                    case EntityStorageState.Known:
+                    case EntityRecordsState.Known:
                         knownEntities.Add(esu);
                         break;
-                    case EntityStorageState.Deactivated:
+                    case EntityRecordsState.Deactivated:
                         deactivatedEntities.Add(esu);
                         _entities.Remove(id);
                         break;
-                    case EntityStorageState.Lost:
+                    case EntityRecordsState.Lost:
                         throw new NotImplementedException();
                     default:
                         throw new InvalidEnumArgumentException();
@@ -81,7 +81,7 @@ public class EntityStorage
             }
         }
 
-        return new EntityStorageSummary
+        return new EntityRecordsSummary
         {
             NewEntities = newEntities,
             KnownEntities = knownEntities,

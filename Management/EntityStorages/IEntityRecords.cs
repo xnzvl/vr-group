@@ -2,8 +2,8 @@ using Net.Protocols.SSP;
 
 namespace Management.EntityStorages;
 
-public interface IEntityStorage
+public interface IEntityRecords
 {
     public void UpdateEntity(EntityStateUpdate esu);
-    public EntityStorageSummary Summarize();
+    public EntityRecordsSummary Summarize();
 }

@@ -8,16 +8,16 @@ namespace Management.Displays.Impl;
 public class ConsoleDisplay
     : IDisplay
 {
-    private readonly IEntityStorage _entityStorage;
+    private readonly IEntityRecords _entityRecords;
     private readonly ReceiverConfiguration _receiverConfiguration;
     private readonly TimeSpan _refreshInterval;
 
     public ConsoleDisplay(
             IOptions<DisplayConfiguration> displayConfiguration,
             IOptions<ReceiverConfiguration> receiverConfiguration,
-            IEntityStorage entityStorage
+            IEntityRecords entityRecords
     ) {
-        _entityStorage = entityStorage;
+        _entityRecords = entityRecords;
         _receiverConfiguration = receiverConfiguration.Value;
         _refreshInterval = TimeSpan.FromSeconds(displayConfiguration.Value.RefreshInterval);
     }
@@ -29,7 +29,7 @@ public class ConsoleDisplay
 
         while (!ct.IsCancellationRequested)
         {
-            var summary = _entityStorage.Summarize();
+            var summary = _entityRecords.Summarize();
 
             Console.WriteLine("\nNEW");
             foreach (var esu in summary.NewEntities)

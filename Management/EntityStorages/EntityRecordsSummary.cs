@@ -2,7 +2,7 @@ using Net.Protocols.SSP;
 
 namespace Management.EntityStorages;
 
-public record EntityStorageSummary
+public record EntityRecordsSummary
 {
     public required IEnumerable<EntityStateUpdate> NewEntities { get; init; }
     public required IEnumerable<EntityStateUpdate> KnownEntities { get; init; }

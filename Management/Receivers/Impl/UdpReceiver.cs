@@ -13,16 +13,16 @@ public class UdpReceiver
 {
     private int _isDisposed;
 
-    private readonly IEntityStorage _entityStorage;
+    private readonly IEntityRecords _entityRecords;
     private readonly UdpClient _udpClient;
     private readonly uint _exerciseId;
 
-    public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IEntityStorage entityStorage)
+    public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IEntityRecords entityRecords)
     {
         var configurationValue = configuration.Value;
         var endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Host), configurationValue.Port);
 
-        _entityStorage = entityStorage;
+        _entityRecords = entityRecords;
         _udpClient = new UdpClient(endpoint);
         _exerciseId = configurationValue.ExerciseId;
     }
@@ -34,7 +34,7 @@ public class UdpReceiver
             var udpResult = await _udpClient.ReceiveAsync(ct);
             var esuPu = Serializer.Deserialize<ProtocolUnit>(udpResult.Buffer);
 
-            _entityStorage.UpdateEntity(esuPu.EntityStateUpdate);
+            _entityRecords.UpdateEntity(esuPu.EntityStateUpdate);
         }
     }
 

@@ -66,7 +66,7 @@ internal static class Program
 
         services.AddSingleton<IReceiver, UdpReceiver>();
         services.AddSingleton<IDisplay, ConsoleDisplay>();
-        services.AddSingleton<IEntityStorage, EntityStorage>();
+        services.AddSingleton<IEntityRecords, EntityRecords>();
         services.AddSingleton<Application>();
 
         await using var serviceProvider = services.BuildServiceProvider();
@@ -115,11 +115,11 @@ internal static class Program
 
     private static void AddEntityStoreConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<EntityStoreConfiguration>()
-            .Bind(configuration.GetSection(EntityStoreConfiguration.Section))
+        services.AddOptions<EntityRecordsConfiguration>()
+            .Bind(configuration.GetSection(EntityRecordsConfiguration.Section))
             .Validate(
                 options => options.KeepAlivePeriod > 0,
-                $"{EntityStoreConfiguration.Section}.KeepAlivePeriod must be greater than 0"
+                $"{EntityRecordsConfiguration.Section}.KeepAlivePeriod must be greater than 0"
             )
             .ValidateOnStart();
     }
