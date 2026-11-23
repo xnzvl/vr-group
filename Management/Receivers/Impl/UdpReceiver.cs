@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
 using Management.Configurations;
-using Management.Displays;
+using Management.EntityStorages;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
 using ProtoBuf;
@@ -13,16 +13,16 @@ public class UdpReceiver
 {
     private int _isDisposed;
 
-    private readonly IDisplay _display;
+    private readonly IEntityStorage _entityStorage;
     private readonly UdpClient _udpClient;
     private readonly uint _exerciseId;
 
-    public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IDisplay display)
+    public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IEntityStorage entityStorage)
     {
         var configurationValue = configuration.Value;
         var endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Host), configurationValue.Port);
 
-        _display = display;
+        _entityStorage = entityStorage;
         _udpClient = new UdpClient(endpoint);
         _exerciseId = configurationValue.ExerciseId;
     }
@@ -34,7 +34,7 @@ public class UdpReceiver
             var udpResult = await _udpClient.ReceiveAsync(ct);
             var esuPu = Serializer.Deserialize<ProtocolUnit>(udpResult.Buffer);
 
-            _display.UpdateEntity(esuPu.EntityStateUpdate);
+            _entityStorage.UpdateEntity(esuPu.EntityStateUpdate);
         }
     }
 

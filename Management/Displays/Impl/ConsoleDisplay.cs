@@ -1,4 +1,5 @@
 using Management.Configurations;
+using Management.EntityStorages;
 using Microsoft.Extensions.Options;
 using Net.Protocols.SSP;
 
@@ -7,26 +8,58 @@ namespace Management.Displays.Impl;
 public class ConsoleDisplay
     : IDisplay
 {
-    private readonly DisplayConfiguration _displayConfiguration;
+    private readonly IEntityStorage _entityStorage;
     private readonly ReceiverConfiguration _receiverConfiguration;
+    private readonly TimeSpan _refreshInterval;
 
     public ConsoleDisplay(
             IOptions<DisplayConfiguration> displayConfiguration,
-            IOptions<ReceiverConfiguration> receiverConfiguration
+            IOptions<ReceiverConfiguration> receiverConfiguration,
+            IEntityStorage entityStorage
     ) {
-        _displayConfiguration = displayConfiguration.Value;
+        _entityStorage = entityStorage;
         _receiverConfiguration = receiverConfiguration.Value;
+        _refreshInterval = TimeSpan.FromSeconds(displayConfiguration.Value.RefreshInterval);
     }
 
-    public Task StartAsync(CancellationToken ct)
+    public async Task StartAsync(CancellationToken ct)
     {
         Console.WriteLine($"\nListening on {_receiverConfiguration.Host}:{_receiverConfiguration.Port}");
-        Console.WriteLine($"Exercise ID: {_receiverConfiguration.ExerciseId}\n");
+        Console.WriteLine($"Exercise ID: {_receiverConfiguration.ExerciseId}");
 
-        return Task.CompletedTask;
+        while (!ct.IsCancellationRequested)
+        {
+            var summary = _entityStorage.Summarize();
+
+            Console.WriteLine("\nNEW");
+            foreach (var esu in summary.NewEntities)
+            {
+                WriteEntity(esu);
+            }
+
+            Console.WriteLine("\nKNOWN");
+            foreach (var esu in summary.KnownEntities)
+            {
+                WriteEntity(esu);
+            }
+
+            Console.WriteLine("\nDEACTIVATED");
+            foreach (var esu in summary.DeactivatedEntities)
+            {
+                WriteEntity(esu);
+            }
+
+            Console.WriteLine("\nLOST");
+            foreach (var esu in summary.LostEntities)
+            {
+                WriteEntity(esu);
+            }
+
+            await Task.Delay(_refreshInterval, ct);
+        }
     }
 
-    public void UpdateEntity(EntityStateUpdate esu)
+    private static void WriteEntity(EntityStateUpdate esu)
     {
         Console.WriteLine(
             $"ID: {esu.EntityId.SimhostNumber}/{esu.EntityId.EntityNumber}, " +

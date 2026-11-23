@@ -2,6 +2,8 @@
 using Management.Configurations;
 using Management.Displays;
 using Management.Displays.Impl;
+using Management.EntityStorages;
+using Management.EntityStorages.Impl;
 using Management.Receivers;
 using Management.Receivers.Impl;
 using Microsoft.Extensions.Configuration;
@@ -64,6 +66,7 @@ internal static class Program
 
         services.AddSingleton<IReceiver, UdpReceiver>();
         services.AddSingleton<IDisplay, ConsoleDisplay>();
+        services.AddSingleton<IEntityStorage, EntityStorage>();
         services.AddSingleton<Application>();
 
         await using var serviceProvider = services.BuildServiceProvider();
@@ -78,17 +81,7 @@ internal static class Program
             .Build();
 
         AddDisplayConfiguration(services, configuration);
-    }
-
-    private static void AddDisplayConfiguration(IServiceCollection services, IConfiguration configuration)
-    {
-        services.AddOptions<DisplayConfiguration>()
-            .Bind(configuration.GetSection(DisplayConfiguration.Section))
-            .Validate(
-                options => options.RefreshInterval != 0,
-                $"{DisplayConfiguration.Section}.RefreshInterval mustn't be 0"
-            )
-            .ValidateOnStart();
+        AddEntityStoreConfiguration(services, configuration);
     }
 
     private static void ManuallyAddReceiverConfiguration(
@@ -107,5 +100,27 @@ internal static class Program
         );
 
         services.AddSingleton(receiverOptions);
+    }
+
+    private static void AddDisplayConfiguration(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<DisplayConfiguration>()
+            .Bind(configuration.GetSection(DisplayConfiguration.Section))
+            .Validate(
+                options => options.RefreshInterval > 0,
+                $"{DisplayConfiguration.Section}.RefreshInterval must be greater than 0"
+            )
+            .ValidateOnStart();
+    }
+
+    private static void AddEntityStoreConfiguration(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<EntityStoreConfiguration>()
+            .Bind(configuration.GetSection(EntityStoreConfiguration.Section))
+            .Validate(
+                options => options.KeepAlivePeriod > 0,
+                $"{EntityStoreConfiguration.Section}.KeepAlivePeriod must be greater than 0"
+            )
+            .ValidateOnStart();
     }
 }
