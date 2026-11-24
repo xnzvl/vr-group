@@ -12,3 +12,5 @@
 - refactor common stuff into a shared project?
 - catch exceptions that are likely to be thrown
 - rename Simulator:INetwork to Transmitter
+- use argument out of range exception instead of the enum one (on enum switch-statements)
+- use abstract classes instead of interfaces?
