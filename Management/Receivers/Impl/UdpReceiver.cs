@@ -1,10 +1,9 @@
 using System.Net;
 using System.Net.Sockets;
 using Management.Configurations;
-using Management.EntityRecords;
+using Management.EntityUpdates;
 using Microsoft.Extensions.Options;
-using Net.Protocols.SSP;
-using ProtoBuf;
+using Serializer;
 
 namespace Management.Receivers.Impl;
 
@@ -13,16 +12,16 @@ public class UdpReceiver
 {
     private int _isDisposed;
 
-    private readonly IEntityRecords _entityRecords;
+    private readonly IEntityUpdates _entityUpdates;
     private readonly UdpClient _udpClient;
-    private readonly uint _exerciseId;
+    private readonly uint _exerciseId;  // TODO: ignore PUs from different exercise
 
-    public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IEntityRecords entityRecords)
+    public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IEntityUpdates entityUpdates)
     {
         var configurationValue = configuration.Value;
         var endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Host), configurationValue.Port);
 
-        _entityRecords = entityRecords;
+        _entityUpdates = entityUpdates;
         _udpClient = new UdpClient(endpoint);
         _exerciseId = configurationValue.ExerciseId;
     }
@@ -32,9 +31,9 @@ public class UdpReceiver
         while (!ct.IsCancellationRequested)
         {
             var udpResult = await _udpClient.ReceiveAsync(ct);
-            var esuPu = Serializer.Deserialize<ProtocolUnit>(udpResult.Buffer);
+            var entityData = EntitySerializer.Deserialize(udpResult.Buffer);
 
-            _entityRecords.UpdateEntity(esuPu.EntityStateUpdate);
+            _entityUpdates.IssueEntityUpdate(entityData);
         }
     }
 

@@ -13,15 +13,18 @@
       <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
       <PackageReference Include="Microsoft.Extensions.Options" Version="11.0.0" />
       <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
-      <PackageReference Include="protobuf-net" Version="3.4.40" />
       <PackageReference Include="System.CommandLine" Version="3.0.0" />
-      <AdditionalFiles Include="../protos/*.proto" />
     </ItemGroup>
 
     <ItemGroup>
       <None Update="appsettings.json">
         <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       </None>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\Model\Model.csproj" />
+      <ProjectReference Include="..\Serializer\Serializer.csproj" />
     </ItemGroup>
 
 </Project>

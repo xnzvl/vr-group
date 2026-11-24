@@ -1,7 +1,7 @@
 using Management.Configurations;
-using Management.EntityRecords;
+using Management.EntityUpdates;
 using Microsoft.Extensions.Options;
-using Net.Protocols.SSP;
+using Model;
 
 namespace Management.Displays.Impl;
 
@@ -24,14 +24,14 @@ public class ConsoleDisplay
         return new string(' ', level * 2);
     }
 
-    private static void WriteSummary(EntityRecordsSummary summary)
+    private static void WriteSummary(EntityUpdatesSummary summary)
     {
         if (summary.NewEntities.Count > 0)
         {
             WriteSection("NEW", summary.NewEntities);
         }
 
-        WriteSection("ACTIVE", summary.KnownEntities);
+        WriteSection("ACTIVE", summary.ActiveEntities);
 
         if (summary.DeactivatedEntities.Count > 0)
         {
@@ -45,17 +45,17 @@ public class ConsoleDisplay
         Console.WriteLine();
     }
 
-    private static void WriteSection(string sectionName, ICollection<EntityStateUpdate> esuCollection)
+    private static void WriteSection(string sectionName, ICollection<EntityUpdate> updatesCollection)
     {
         Console.ForegroundColor = SecondaryColor;
         Console.WriteLine($"{Indent(1)}{sectionName}");
         Console.ResetColor();
 
-        if (esuCollection.Count > 0)
+        if (updatesCollection.Count > 0)
         {
-            foreach (var esu in esuCollection)
+            foreach (var update in updatesCollection)
             {
-                WriteEntity(esu);
+                WriteEntityUpdate(update);
             }
         }
         else
@@ -66,36 +66,38 @@ public class ConsoleDisplay
         }
     }
 
-    private static void WriteEntity(EntityStateUpdate esu)
+    private static void WriteEntityUpdate(EntityUpdate entityUpdate)
     {
+        var entity = entityUpdate.Entity;
+
         Console.Write($"{Indent(2)}ID: ");
         Console.ForegroundColor = HighlightColor;
-        Console.Write(esu.EntityId.SimhostNumber);
+        Console.Write(entityUpdate.HostId);
         Console.ResetColor();
         Console.Write("/");
         Console.ForegroundColor = HighlightColor;
-        Console.Write(esu.EntityId.EntityNumber);
+        Console.Write(entity.Id);
         Console.ResetColor();
 
         Console.Write(", MARKING: ");
         Console.ForegroundColor = HighlightColor;
-        Console.Write(esu.Marking);
+        Console.Write(entity.Marking);
         Console.ResetColor();
 
         Console.Write(", POS: ");
         Console.ForegroundColor = HighlightColor;
-        WriteVector(esu.EntityPosition);
+        WriteVector(entity.Position);
         Console.ResetColor();
 
         Console.Write(", VEL: ");
         Console.ForegroundColor = HighlightColor;
-        WriteVector(esu.EntityVelocity);
+        WriteVector(entity.Velocity);
         Console.ResetColor();
 
         Console.WriteLine();
     }
 
-    private static void WriteVector(VectorRecord vector)
+    private static void WriteVector(Vector3D vector)
     {
         Console.Write(
             $"({Math.Round(vector.X, VectorDecimalDigits)}," +
@@ -104,16 +106,16 @@ public class ConsoleDisplay
         );
     }
 
-    private readonly IEntityRecords _entityRecords;
+    private readonly IEntityUpdates _entityUpdates;
     private readonly ReceiverConfiguration _receiverConfiguration;
     private readonly TimeSpan _refreshInterval;
 
     public ConsoleDisplay(
             IOptions<DisplayConfiguration> displayConfiguration,
             IOptions<ReceiverConfiguration> receiverConfiguration,
-            IEntityRecords entityRecords
+            IEntityUpdates entityUpdates
     ) {
-        _entityRecords = entityRecords;
+        _entityUpdates = entityUpdates;
         _receiverConfiguration = receiverConfiguration.Value;
         _refreshInterval = TimeSpan.FromSeconds(displayConfiguration.Value.RefreshInterval);
     }
@@ -125,7 +127,7 @@ public class ConsoleDisplay
         while (!ct.IsCancellationRequested)
         {
             var now = DateTime.Now;
-            var summary = _entityRecords.Summarize();
+            var summary = _entityUpdates.Summarize();
 
             Console.ForegroundColor = PrimaryColor;
             Console.WriteLine($"TIME: {now.Hour}:{now.Minute}:{now.Second}.{now.Millisecond}");
