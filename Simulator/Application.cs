@@ -46,7 +46,7 @@ public sealed class Application
 
     private void PopulateSimulation()
     {
-        _simulation.AddEntity(new BrownianParticle(0, "Brownian Particle"));
+        _simulation.AddEntity(new BrownianParticle { Id = 0, Marking = "Brownian Particle" });
     }
 
     public void Dispose()

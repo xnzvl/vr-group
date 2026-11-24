@@ -1,19 +1,18 @@
-﻿using Net.Protocols.SSP;
+﻿using Model;
 
 namespace Simulator.Entities.Impl;
 
 public class BrownianParticle
-    : MovingEntity
+    : SimulationEntity
 {
     private const double VelocityChangeInterval = 0.5;
 
     private double _deltaAccumulator = 0;
 
-    public BrownianParticle(uint id, string marking)
-        : base(id, marking)
+    public BrownianParticle()
     {
-        IsActive = EntityIsActive.EntityIsActiveActive;
-        IsMoving = EntityIsMoving.EntityIsMovingMoving;
+        Activity = Activity.Active;
+        StateOfMotion = StateOfMotion.Moving;
     }
 
     public override void Update(double delta)
@@ -29,7 +28,7 @@ public class BrownianParticle
 
             if (_deltaAccumulator >= VelocityChangeInterval)
             {
-                Velocity = new VectorRecord
+                Velocity = new Vector3D
                 {
                     X = Random.Shared.NextDouble() * 2 - 1,
                     Y = Random.Shared.NextDouble() * 2 - 1,

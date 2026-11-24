@@ -1,9 +1,9 @@
-﻿using Net.Protocols.SSP;
+﻿using Model;
 
 namespace Simulator.Entities.Impl;
 
 public class AssignmentEntity  // TODO: come up with a proper self-explanatory name
-    : MovingEntity
+    : SimulationEntity
 {
     private const int MovingPeriod = 10;
     private const int StationaryPeriod = 5;
@@ -14,11 +14,10 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
     private double _deltaAccumulator = 0;
     private double _velocityDeltaAccumulator = 0;
  
-    public AssignmentEntity(uint id, string marking, Random random)
-        : base(id, marking)
+    public AssignmentEntity(Random random)
     {
-        IsActive = EntityIsActive.EntityIsActiveActive;
-        IsMoving = EntityIsMoving.EntityIsMovingMoving;
+        Activity = Activity.Active;
+        StateOfMotion = StateOfMotion.Moving;
         Velocity = GenerateRandomVelocity();
 
         _random = random;
@@ -28,24 +27,24 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
     {
         while (delta > 0)
         {
-            switch (IsMoving)
+            switch (StateOfMotion)
             {
-                case EntityIsMoving.EntityIsMovingStationary:
+                case StateOfMotion.Stationary:
                     delta = ConsumeStationaryDelta(delta);
                     break;
-                case EntityIsMoving.EntityIsMovingMoving:
+                case StateOfMotion.Moving:
                     delta = ConsumeMovingDelta(delta);
                     break;
-                case EntityIsMoving.EntityIsMovingUnspecified:
+                case StateOfMotion.Unspecified:
                 default:
                     return;
             }
         }
     }
 
-    private VectorRecord GenerateRandomVelocity()
+    private Vector3D GenerateRandomVelocity()
     {
-        return new VectorRecord
+        return new Vector3D
         {
             X = _random.NextDouble() * 2 - 1,
             Y = _random.NextDouble() * 2 - 1,
@@ -53,16 +52,16 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
         };
     }
 
-    private VectorRecord GenerateRandomlyAdjustedVelocity()
+    private Vector3D GenerateRandomlyAdjustedVelocity()
     {
         return _random.Next(0, 2) == 0
-            ? new VectorRecord
+            ? new Vector3D
             {
                 X = _random.NextDouble() * 2 - 1,
                 Y = Velocity.Y,
                 Z = 0
             }
-            : new VectorRecord
+            : new Vector3D
             {
                 X = Velocity.X,
                 Y = _random.NextDouble() * 2 - 1,
@@ -79,7 +78,7 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
 
         if (_deltaAccumulator >= StationaryPeriod)
         {
-            IsMoving = EntityIsMoving.EntityIsMovingMoving;
+            StateOfMotion = StateOfMotion.Moving;
             Velocity = GenerateRandomVelocity();
             _deltaAccumulator = 0;
             _velocityDeltaAccumulator = 0;
@@ -106,8 +105,8 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
 
         if (_deltaAccumulator >= MovingPeriod)
         {
-            IsMoving = EntityIsMoving.EntityIsMovingStationary;
-            Velocity = new VectorRecord { X = 0, Y = 0, Z = 0 };
+            StateOfMotion = StateOfMotion.Stationary;
+            Velocity = new Vector3D(0, 0, 0);
             _deltaAccumulator = 0;
         }
 

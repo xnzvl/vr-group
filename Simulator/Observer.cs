@@ -1,7 +1,7 @@
 ﻿using System.ComponentModel;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Net.Protocols.SSP;
+using Model;
 using Simulator.Configurations;
 using Simulator.Entities;
 using Simulator.Network;
@@ -35,18 +35,18 @@ public class Observer
         _simulation.EntityRemoved += EntityRemovedHandler;
     }
 
-    private async Task EntityAddedHandler(object? sender, ISimulatedEntity entity)
+    private async Task EntityAddedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued[entity.Id] = DateTime.Now;
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");  // TODO: note logging
-        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
+        await _network.IssueEntityStateUpdateAsync(entity);
     }
 
-    private async Task EntityRemovedHandler(object? sender, ISimulatedEntity entity)
+    private async Task EntityRemovedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued.Remove(entity.Id);
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");  // TODO: note logging
-        await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
+        await _network.IssueEntityStateUpdateAsync(entity);
     }
 
     public async Task Run(CancellationToken ct)
@@ -79,18 +79,18 @@ public class Observer
         _logger.LogInformation("Observation stopped.");
     }
 
-    private async Task ManageEntityStateUpdate(ISimulatedEntity entity)
+    private async Task ManageEntityStateUpdate(SimulationEntity entity)
     {
         int esuInterval;
-        switch (entity.IsMoving)
+        switch (entity.StateOfMotion)
         {
-            case EntityIsMoving.EntityIsMovingMoving:
+            case StateOfMotion.Moving:
                 esuInterval = _esuConfiguration.MinimumInterval;
                 break;
-            case EntityIsMoving.EntityIsMovingStationary:
+            case StateOfMotion.Stationary:
                 esuInterval = _esuConfiguration.HeartbeatInterval;
                 break;
-            case EntityIsMoving.EntityIsMovingUnspecified:
+            case StateOfMotion.Unspecified:
                 return;
             default:
                 throw new InvalidEnumArgumentException();
@@ -101,7 +101,7 @@ public class Observer
 
         if (elapsed > esuInterval)
         {
-            await _network.IssueEntityStateUpdateAsync(_simulation.ExerciseId, entity);
+            await _network.IssueEntityStateUpdateAsync(entity);
             _lastEsuIssued[entity.Id] = DateTime.Now;
         }
     }

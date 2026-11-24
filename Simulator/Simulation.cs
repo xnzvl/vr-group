@@ -10,15 +10,15 @@ public class Simulation
 {
     public delegate Task EventTaskHandler<in TEventArgs>(object sender, TEventArgs e);
 
-    public event EventTaskHandler<ISimulatedEntity>? EntityAdded;
-    public event EventTaskHandler<ISimulatedEntity>? EntityRemoved;
+    public event EventTaskHandler<SimulationEntity>? EntityAdded;
+    public event EventTaskHandler<SimulationEntity>? EntityRemoved;
 
     public uint ExerciseId { get; private set; }
 
     private readonly ILogger<Simulation> _logger;
     private readonly ParallelismConfiguration _parallelismConfiguration;
     private readonly UpdateConfiguration _updateConfiguration;
-    private readonly ConcurrentDictionary<uint, ISimulatedEntity> _entities = new();
+    private readonly ConcurrentDictionary<uint, SimulationEntity> _entities = new();
 
     public Simulation(
             ILogger<Simulation> logger,
@@ -33,17 +33,17 @@ public class Simulation
         _updateConfiguration = updateOptions.Value;
     }
 
-    protected virtual void OnEntityAdded(ISimulatedEntity e)
+    protected virtual void OnEntityAdded(SimulationEntity entity)
     {
-        EntityAdded?.Invoke(this, e);
+        EntityAdded?.Invoke(this, entity);
     }
 
-    protected virtual void OnEntityRemoved(ISimulatedEntity e)
+    protected virtual void OnEntityRemoved(SimulationEntity entity)
     {
-        EntityRemoved?.Invoke(this, e);
+        EntityRemoved?.Invoke(this, entity);
     }
 
-    public bool AddEntity(ISimulatedEntity entity)
+    public bool AddEntity(SimulationEntity entity)
     {
         var result = _entities.TryAdd(entity.Id, entity);
         if (result)
@@ -101,7 +101,7 @@ public class Simulation
         _logger.LogInformation("Simulation stopped.");
     }
 
-    public IEnumerable<ISimulatedEntity> Observe()
+    public IEnumerable<SimulationEntity> Observe()
     {
         return _entities.Values;
     }

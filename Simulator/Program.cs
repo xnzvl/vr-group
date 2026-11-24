@@ -38,14 +38,15 @@ internal static class Program
             .AddJsonFile("appsettings.json", optional: false)
             .Build();
 
-        AddUpdateOptions(services, configuration);
-        AddEntityStateUpdateOptions(services, configuration);
-        AddNetworkOptions(services, configuration);
-        AddExerciseOptions(services, configuration);
-        AddParallelismOptions(services, configuration);
+        AddUpdateConfiguration(services, configuration);
+        AddEntityStateUpdateConfiguration(services, configuration);
+        AddNetworkConfiguration(services, configuration);
+        AddSimulationHostConfiguration(services, configuration);
+        AddExerciseConfiguration(services, configuration);
+        AddParallelismConfiguration(services, configuration);
     }
 
-    private static void AddUpdateOptions(IServiceCollection services, IConfiguration configuration)
+    private static void AddUpdateConfiguration(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<UpdateConfiguration>()
             .Bind(configuration.GetSection(UpdateConfiguration.Section))
@@ -60,7 +61,7 @@ internal static class Program
             .ValidateOnStart();
     }
 
-    private static void AddEntityStateUpdateOptions(IServiceCollection services, IConfiguration configuration)
+    private static void AddEntityStateUpdateConfiguration(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<EntityStateUpdateConfiguration>()
             .Bind(configuration.GetSection(EntityStateUpdateConfiguration.Section))
@@ -75,7 +76,13 @@ internal static class Program
             .ValidateOnStart();
     }
 
-    private static void AddNetworkOptions(IServiceCollection services, IConfiguration configuration)
+    private static void AddSimulationHostConfiguration(IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddOptions<SimulationHostConfiguration>()
+            .Bind(configuration.GetSection(SimulationHostConfiguration.Section));
+    }
+
+    private static void AddNetworkConfiguration(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<NetworkConfiguration>()
             .Bind(configuration.GetSection(NetworkConfiguration.Section))
@@ -90,13 +97,13 @@ internal static class Program
             .ValidateOnStart();
     }
 
-    private static void AddExerciseOptions(IServiceCollection services, IConfiguration configuration)
+    private static void AddExerciseConfiguration(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<ExerciseConfiguration>()
             .Bind(configuration.GetSection(ExerciseConfiguration.Section));
     }
 
-    private static void AddParallelismOptions(IServiceCollection services, IConfiguration configuration)
+    private static void AddParallelismConfiguration(IServiceCollection services, IConfiguration configuration)
     {
         services.AddOptions<ParallelismConfiguration>()
             .Bind(configuration.GetSection(ParallelismConfiguration.Section))

@@ -2,7 +2,7 @@
 
 namespace Simulator.Network;
 
-public interface INetwork
+public interface INetwork  // TODO: rename to Transmitter/Sender
 {
-    public Task IssueEntityStateUpdateAsync(uint exerciseId, ISimulatedEntity entity);
+    public Task IssueEntityStateUpdateAsync(SimulationEntity entity);
 }
