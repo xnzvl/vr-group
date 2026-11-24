@@ -14,7 +14,7 @@ public class UdpReceiver
 
     private readonly IEntityUpdates _entityUpdates;
     private readonly UdpClient _udpClient;
-    private readonly uint _exerciseId;  // TODO: ignore PUs from different exercise
+    private readonly uint _exerciseId;
 
     public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IEntityUpdates entityUpdates)
     {
@@ -33,7 +33,10 @@ public class UdpReceiver
             var udpResult = await _udpClient.ReceiveAsync(ct);
             var entityData = EntitySerializer.Deserialize(udpResult.Buffer);
 
-            _entityUpdates.IssueEntityUpdate(entityData);
+            if (entityData.MetaData.ExerciseId == _exerciseId)
+            {
+                _entityUpdates.IssueEntityUpdate(entityData);
+            }
         }
     }
 
