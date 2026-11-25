@@ -50,8 +50,29 @@ public sealed class Application
     {
         var random = new Random();
 
-        _simulation.AddEntity(new BrownianParticle(random) { Id = 0, Marking = "Brownian Particle" });
-        _simulation.AddEntity(new DyingEntity(random, 5, _simulation) { Id = 1, Marking = "Dying Entity" });
+        _simulation.AddEntity(
+            new BrownianParticle(random)
+            {
+                Id = 0,
+                Marking = "Brownian Particle"
+            }
+        );
+
+        _simulation.AddEntity(
+            new DyingEntity(random, 5, _simulation)
+            {
+                Id = 1,
+                Marking = "Dying Entity"
+            }
+        );
+
+        _simulation.AddEntity(
+            new VolatileEntity(random, 6, _simulation)
+            {
+                Id = 2,
+                Marking = "Volatile Entity"
+            }
+        );
     }
 
     public void Dispose()

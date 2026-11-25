@@ -44,6 +44,7 @@ public class SimpleSimulation
         var result = _entities.TryAdd(entity.Id, entity);
         if (result)
         {
+            _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} added.");
             OnEntityAdded(entity);
         }
 
@@ -55,6 +56,7 @@ public class SimpleSimulation
         var result = _entities.TryRemove(entityId, out var entity);
         if (result)
         {
+            _logger.LogInformation($"Entity {entity!.Id}:{entity.Marking} removed.");
             OnEntityRemoved(entity!);
         }
 
@@ -72,7 +74,12 @@ public class SimpleSimulation
 
     public bool EvaporateEntity(uint entityId)
     {
-        return _entities.TryRemove(entityId, out _);
+        var result = _entities.TryRemove(entityId, out var entity);
+        if (result)
+        {
+            _logger.LogInformation($"Entity {entity!.Id}:{entity.Marking} evaporated.");
+        }
+        return result;
     }
 
     public async Task RunAsync(CancellationToken ct)
