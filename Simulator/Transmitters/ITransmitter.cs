@@ -1,6 +1,6 @@
 ﻿using Simulator.Entities;
 
-namespace Simulator.Network;
+namespace Simulator.Transmitters;
 
 public interface ITransmitter
 {

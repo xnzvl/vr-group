@@ -4,8 +4,8 @@ using Microsoft.Extensions.Options;
 using Model;
 using Simulator.Configurations;
 using Simulator.Entities;
-using Simulator.Network;
 using Simulator.Simulations;
+using Simulator.Transmitters;
 
 namespace Simulator.Observers.Impl;
 
@@ -41,14 +41,18 @@ public class SimpleObserver
     {
         _lastEsuIssued[entity.Id] = DateTime.Now;
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");  // TODO: note logging
+
         await _transmitter.TransmitEntityStateUpdateAsync(entity);
+        _lastEsuIssued[entity.Id] = DateTime.Now;
     }
 
     private async Task EntityRemovedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued.Remove(entity.Id);
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");  // TODO: note logging
+
         await _transmitter.TransmitEntityStateUpdateAsync(entity);
+        _lastEsuIssued[entity.Id] = DateTime.Now;
     }
 
     public async Task RunAsync(CancellationToken ct)

@@ -7,7 +7,7 @@ using Serializer;
 using Simulator.Configurations;
 using Simulator.Entities;
 
-namespace Simulator.Network.Impl;
+namespace Simulator.Transmitters.Impl;
 
 public sealed class UdpClientTransmitter
     : ITransmitter, IDisposable

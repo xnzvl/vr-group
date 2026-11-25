@@ -5,12 +5,16 @@ namespace Simulator.Entities.Impl;
 public class BrownianParticle
     : SimulationEntity
 {
-    private const double VelocityChangeInterval = 0.5;
+    protected const double VelocityChangeInterval = 0.5;
+
+    private readonly Random _random;
 
     private double _deltaAccumulator = 0;
 
-    public BrownianParticle()
+    public BrownianParticle(Random random)
     {
+        _random = random;
+
         Activity = Activity.Active;
         StateOfMotion = StateOfMotion.Moving;
     }
@@ -30,9 +34,9 @@ public class BrownianParticle
             {
                 Velocity = new Vector3D
                 {
-                    X = Random.Shared.NextDouble() * 2 - 1,
-                    Y = Random.Shared.NextDouble() * 2 - 1,
-                    Z = Random.Shared.NextDouble() * 2 - 1
+                    X = _random.NextDouble() * 2 - 1,
+                    Y = _random.NextDouble() * 2 - 1,
+                    Z = _random.NextDouble() * 2 - 1
                 };
                 _deltaAccumulator = 0;
             }

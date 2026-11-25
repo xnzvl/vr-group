@@ -1,6 +1,7 @@
 ﻿using System.Collections.Concurrent;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
+using Model;
 using Simulator.Configurations;
 using Simulator.Entities;
 
@@ -34,6 +35,7 @@ public class SimpleSimulation
 
     protected virtual void OnEntityRemoved(SimulationEntity entity)
     {
+        entity.Activity = Activity.Deactivated;
         EntityRemoved?.Invoke(this, entity);
     }
 

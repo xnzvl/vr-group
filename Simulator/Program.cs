@@ -2,12 +2,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Simulator.Configurations;
-using Simulator.Network;
-using Simulator.Network.Impl;
 using Simulator.Observers;
 using Simulator.Observers.Impl;
 using Simulator.Simulations;
 using Simulator.Simulations.Impl;
+using Simulator.Transmitters;
+using Simulator.Transmitters.Impl;
 
 namespace Simulator;
 

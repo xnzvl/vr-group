@@ -48,7 +48,10 @@ public sealed class Application
 
     private void PopulateSimulation()
     {
-        _simulation.AddEntity(new BrownianParticle { Id = 0, Marking = "Brownian Particle" });
+        var random = new Random();
+
+        _simulation.AddEntity(new BrownianParticle(random) { Id = 0, Marking = "Brownian Particle" });
+        _simulation.AddEntity(new DyingEntity(random, 5, _simulation) { Id = 1, Marking = "Dying Entity" });
     }
 
     public void Dispose()
