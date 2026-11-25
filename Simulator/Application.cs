@@ -11,7 +11,8 @@ public sealed class Application
     private readonly ILogger<Application> _logger;
     private readonly ISimulation _simulation;
     private readonly IObserver _observer;
-    private readonly CancellationTokenSource _ctSource = new();
+    private readonly CancellationTokenSource _observerCancellationSource = new();
+    private readonly CancellationTokenSource _simulationCancellationSource = new();
 
     public Application(ILogger<Application> logger, ISimulation simulation, IObserver observer)
     {
@@ -26,15 +27,18 @@ public sealed class Application
 
         Console.CancelKeyPress += HandleCancelKeyPress;
 
-        var ct = _ctSource.Token;
+        var simulationCt = _simulationCancellationSource.Token;
+        var observerCt = _observerCancellationSource.Token;
 
         PopulateSimulation();
 
-        var observerTask = Task.Run(() => _observer.RunAsync(ct), ct);
-        var simulationTask = Task.Run(() => _simulation.RunAsync(ct), ct);
+        var observerTask = Task.Run(() => _observer.RunAsync(observerCt), observerCt);
+        var simulationTask = Task.Run(() => _simulation.RunAsync(simulationCt), simulationCt);
 
-        await observerTask;
         await simulationTask;
+
+        await _observerCancellationSource.CancelAsync();
+        await observerTask;
 
         _logger.LogInformation("Application terminated.");
     }
@@ -42,7 +46,7 @@ public sealed class Application
     private void HandleCancelKeyPress(object? _, ConsoleCancelEventArgs eventArgs)
     {
         _logger.LogInformation("Terminating application...");
-        _ctSource.Cancel();
+        _simulationCancellationSource.Cancel();
         eventArgs.Cancel = true;
     }
 
@@ -77,6 +81,7 @@ public sealed class Application
 
     public void Dispose()
     {
-        _ctSource.Dispose();
+        _observerCancellationSource.Dispose();
+        _simulationCancellationSource.Dispose();
     }
 }
