@@ -69,33 +69,33 @@ public class Simulation
     {
         _logger.LogInformation("Simulation started.");
 
-        var sleepTime = TimeSpan.FromMilliseconds(1 / _updateConfiguration.Frequency);
-        var previous = DateTime.Now;
+        var sleepTime = TimeSpan.FromSeconds(1.0 / _updateConfiguration.Frequency);
+        var last = DateTime.Now;
         var parallelOptions = new ParallelOptions
         {
-            MaxDegreeOfParallelism = _parallelismConfiguration.MaxDegree
+            MaxDegreeOfParallelism = _parallelismConfiguration.MaxDegree,
+            CancellationToken = ct
         };
 
         try
         {
             while (!ct.IsCancellationRequested)
             {
-                var current = DateTime.Now;
-                var delta = (current - previous).TotalSeconds;
+                var now = DateTime.Now;
+                var delta = (now - last).TotalSeconds;
 
                 Parallel.ForEach(
                     _entities.Values, parallelOptions,
-                    entity => entity.Update(delta)  // TODO: try-catch
+                    entity => entity.Update(delta)
                 );
 
-                previous = current;
-
+                last = now;
                 await Task.Delay(sleepTime, ct);
             }
         }
-        catch (TaskCanceledException)
+        catch (OperationCanceledException)
         {
-            // Swallowing the exception on purpose.
+            /* Swallowing the exception on purpose. */
         }
 
         _logger.LogInformation("Simulation stopped.");

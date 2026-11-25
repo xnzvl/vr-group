@@ -54,10 +54,6 @@ internal static class Program
                 options => options.Frequency > 0,
                 $"{UpdateConfiguration.Section}.Frequency must be greater than zero"
             )
-            .Validate(
-                options => options.MaxDegreeOfParallelism is null or > 0,
-                $"{UpdateConfiguration.Section}.MaxDegreeOfParallelism must be greater than zero if supplied"
-            )
             .ValidateOnStart();
     }
 
