@@ -13,8 +13,6 @@ public class Simulation
     public event EventTaskHandler<SimulationEntity>? EntityAdded;
     public event EventTaskHandler<SimulationEntity>? EntityRemoved;
 
-    public uint ExerciseId { get; private set; }
-
     private readonly ILogger<Simulation> _logger;
     private readonly ParallelismConfiguration _parallelismConfiguration;
     private readonly UpdateConfiguration _updateConfiguration;
@@ -22,12 +20,9 @@ public class Simulation
 
     public Simulation(
             ILogger<Simulation> logger,
-            IOptions<ExerciseConfiguration> exerciseOptions,
             IOptions<ParallelismConfiguration> parallelismOptions,
             IOptions<UpdateConfiguration> updateOptions
     ) {
-        ExerciseId = exerciseOptions.Value.Id;
-
         _logger = logger;
         _parallelismConfiguration = parallelismOptions.Value;
         _updateConfiguration = updateOptions.Value;
@@ -65,18 +60,39 @@ public class Simulation
         return result;
     }
 
+    private void RemoveAllEntities()
+    {
+        foreach (var entity in _entities.Values)
+        {
+            OnEntityRemoved(entity);
+        }
+        _entities.Clear();
+    }
+
+    public bool EvaporateEntity(uint entityId)
+    {
+        return _entities.TryRemove(entityId, out _);
+    }
+
     public async Task Run(CancellationToken ct)
     {
         _logger.LogInformation("Simulation started.");
 
         var sleepTime = TimeSpan.FromSeconds(1.0 / _updateConfiguration.Frequency);
-        var last = DateTime.Now;
         var parallelOptions = new ParallelOptions
         {
             MaxDegreeOfParallelism = _parallelismConfiguration.MaxDegree,
             CancellationToken = ct
         };
 
+        await UpdateLoop(sleepTime, parallelOptions, ct);
+
+        _logger.LogInformation("Simulation stopped.");
+    }
+
+    private async Task UpdateLoop(TimeSpan sleepTime, ParallelOptions parallelOptions, CancellationToken ct)
+    {
+        var last = DateTime.Now;
         try
         {
             while (!ct.IsCancellationRequested)
@@ -97,8 +113,10 @@ public class Simulation
         {
             /* Swallowing the exception on purpose. */
         }
-
-        _logger.LogInformation("Simulation stopped.");
+        finally
+        {
+            RemoveAllEntities();
+        }
     }
 
     public IEnumerable<SimulationEntity> Observe()
