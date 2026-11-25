@@ -98,7 +98,7 @@ public class InMemoryEntityUpdates
                 throw new UnreachableException();
             case EntityUpdateState.New:
                 summary.NewEntities.Add(entityUpdate);
-                entityUpdate.State = EntityUpdateState.New;
+                entityUpdate.State = EntityUpdateState.Active;
                 break;
             case EntityUpdateState.Active:
                 summary.ActiveEntities.Add(entityUpdate);
