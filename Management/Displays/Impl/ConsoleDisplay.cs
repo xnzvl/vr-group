@@ -124,18 +124,25 @@ public class ConsoleDisplay
     {
         WriteDisplayInfo();
 
-        while (!ct.IsCancellationRequested)
+        try
         {
-            var now = DateTime.Now;
-            var summary = _entityUpdates.Summarize();
+            while (!ct.IsCancellationRequested)
+            {
+                var now = DateTime.Now;
+                var summary = _entityUpdates.Summarize();
 
-            Console.ForegroundColor = PrimaryColor;
-            Console.WriteLine($"TIME: {now.Hour}:{now.Minute}:{now.Second}.{now.Millisecond}");
-            Console.ResetColor();
+                Console.ForegroundColor = PrimaryColor;
+                Console.WriteLine($"TIME: {now.Hour}:{now.Minute}:{now.Second}.{now.Millisecond}");
+                Console.ResetColor();
 
-            WriteSummary(summary);
+                WriteSummary(summary);
 
-            await Task.Delay(_refreshInterval, ct);
+                await Task.Delay(_refreshInterval, ct);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            /* Swallowing the exception on purpose. */
         }
     }
 
