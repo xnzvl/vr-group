@@ -14,7 +14,7 @@ public class Observer
     private readonly EntityStateUpdateConfiguration _esuConfiguration;
     private readonly ParallelismConfiguration _parallelismConfiguration;
     private readonly Simulation _simulation;
-    private readonly INetwork _network;
+    private readonly ITransmitter _transmitter;
 
     private readonly Dictionary<uint, DateTime> _lastEsuIssued = new();
 
@@ -23,13 +23,13 @@ public class Observer
             IOptions<EntityStateUpdateConfiguration> esuOptions,
             IOptions<ParallelismConfiguration> parallelismOptions,
             Simulation simulation,
-            INetwork network
+            ITransmitter transmitter
     ) {
         _logger = logger;
         _esuConfiguration = esuOptions.Value;
         _parallelismConfiguration = parallelismOptions.Value;
         _simulation = simulation;
-        _network = network;
+        _transmitter = transmitter;
 
         _simulation.EntityAdded += EntityAddedHandler;
         _simulation.EntityRemoved += EntityRemovedHandler;
@@ -39,14 +39,14 @@ public class Observer
     {
         _lastEsuIssued[entity.Id] = DateTime.Now;
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");  // TODO: note logging
-        await _network.IssueEntityStateUpdateAsync(entity);
+        await _transmitter.TransmitEntityStateUpdateAsync(entity);
     }
 
     private async Task EntityRemovedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued.Remove(entity.Id);
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");  // TODO: note logging
-        await _network.IssueEntityStateUpdateAsync(entity);
+        await _transmitter.TransmitEntityStateUpdateAsync(entity);
     }
 
     public async Task Run(CancellationToken ct)
@@ -101,7 +101,7 @@ public class Observer
 
         if (elapsed > esuInterval)
         {
-            await _network.IssueEntityStateUpdateAsync(entity);
+            await _transmitter.TransmitEntityStateUpdateAsync(entity);
             _lastEsuIssued[entity.Id] = DateTime.Now;
         }
     }

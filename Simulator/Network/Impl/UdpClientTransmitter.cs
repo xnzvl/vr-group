@@ -9,8 +9,8 @@ using Simulator.Entities;
 
 namespace Simulator.Network.Impl;
 
-public sealed class UdpClientNetwork
-    : INetwork, IDisposable
+public sealed class UdpClientTransmitter
+    : ITransmitter, IDisposable
 {
     private readonly IPEndPoint _endpoint;
     private readonly UdpClient _udpClient;
@@ -18,13 +18,13 @@ public sealed class UdpClientNetwork
     private readonly uint _simulationHostId;
     private readonly uint _exerciseId;
 
-    public UdpClientNetwork(
-            ILogger<UdpClientNetwork> logger,
-            IOptions<NetworkConfiguration> networkConfiguration,
+    public UdpClientTransmitter(
+            ILogger<UdpClientTransmitter> logger,
+            IOptions<TransmitterConfiguration> transmitterConfiguration,
             IOptions<SimulationHostConfiguration> simulationHostConfiguration,
             IOptions<ExerciseConfiguration> exerciseConfiguration
     ) {
-        var configurationValue = networkConfiguration.Value;
+        var configurationValue = transmitterConfiguration.Value;
 
         _endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Hostname), configurationValue.Port);
         _udpClient = new UdpClient();
@@ -35,7 +35,7 @@ public sealed class UdpClientNetwork
         logger.LogInformation($"UDP client targets: {_endpoint.Address}:{_endpoint.Port}");
     }
 
-    public async Task IssueEntityStateUpdateAsync(SimulationEntity entity)
+    public async Task TransmitEntityStateUpdateAsync(SimulationEntity entity)
     {
         var entityData = new EntityWithMetaData
         {

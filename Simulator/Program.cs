@@ -14,7 +14,7 @@ internal static class Program
         var services = new ServiceCollection();
         ConfigureServices(services);
 
-        services.AddSingleton<INetwork, UdpClientNetwork>();
+        services.AddSingleton<ITransmitter, UdpClientTransmitter>();
         services.AddSingleton<Simulation>();
         services.AddSingleton<Observer>();
         services.AddSingleton<Application>();
@@ -40,7 +40,7 @@ internal static class Program
 
         AddUpdateConfiguration(services, configuration);
         AddEntityStateUpdateConfiguration(services, configuration);
-        AddNetworkConfiguration(services, configuration);
+        AddTransmitterConfiguration(services, configuration);
         AddSimulationHostConfiguration(services, configuration);
         AddExerciseConfiguration(services, configuration);
         AddParallelismConfiguration(services, configuration);
@@ -82,17 +82,17 @@ internal static class Program
             .Bind(configuration.GetSection(SimulationHostConfiguration.Section));
     }
 
-    private static void AddNetworkConfiguration(IServiceCollection services, IConfiguration configuration)
+    private static void AddTransmitterConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<NetworkConfiguration>()
-            .Bind(configuration.GetSection(NetworkConfiguration.Section))
+        services.AddOptions<TransmitterConfiguration>()
+            .Bind(configuration.GetSection(TransmitterConfiguration.Section))
             .Validate(
                 options => !string.IsNullOrEmpty(options.Hostname),
-                $"{NetworkConfiguration.Section}.Hostname mustn't be null or empty"
+                $"{TransmitterConfiguration.Section}.Hostname mustn't be null or empty"
             )
             .Validate(
-                options => options.Port > 0,  // TODO: this could be more strict
-                $"{NetworkConfiguration.Section}.Port must be greater than zero"
+                options => options.Port > 0,  // TODO: this could be more strict of course
+                $"{TransmitterConfiguration.Section}.Port must be greater than zero"
             )
             .ValidateOnStart();
     }
