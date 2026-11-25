@@ -1,7 +1,7 @@
 using System.ComponentModel;
+using System.Diagnostics;
 using Management.Configurations;
 using Microsoft.Extensions.Options;
-using Model;
 using Model.Entities;
 
 namespace Management.EntityUpdates.Impl;
@@ -11,7 +11,7 @@ public class InMemoryEntityUpdates
 {
     private readonly Dictionary<(uint, uint), EntityUpdate> _entities = new();
 
-    private readonly Lock _storageLock = new();
+    private readonly Lock _updatesLock = new();
     private readonly int _keepAlivePeriod;    
 
     public InMemoryEntityUpdates(IOptions<EntityRecordsConfiguration> configuration)
@@ -22,94 +22,92 @@ public class InMemoryEntityUpdates
     public void IssueEntityUpdate(EntityWithMetaData entityData)
     {
         var now = DateTime.UtcNow;
+
         var entity = entityData.Entity;
+        var hostId = entityData.MetaData.HostId;
 
-        var id = (entityData.MetaData.HostId, entity.Id);
-
-        lock (_storageLock)  // TODO: refactor
+        var newUpdate = new EntityUpdate
         {
-            var contained = _entities.ContainsKey(id);
+            Entity = entity,
+            HostId = hostId,
+            State = EntityUpdateState.Unspecified,
+            Issued = now
+        };
 
-            if (entity.Activity == Activity.Deactivated)
+        StoreEntityUpdate((hostId, entity.Id), newUpdate);
+    }
+
+    private void StoreEntityUpdate((uint, uint) id, EntityUpdate update)
+    {
+        lock (_updatesLock)
+        {
+            _entities.TryGetValue(id, out var oldValue);
+
+            if (oldValue is null || oldValue.State == EntityUpdateState.New)
             {
-                if (contained)
-                {
-                    _entities[id] = new EntityUpdate
-                    {
-                        Entity = entity,
-                        HostId = entityData.MetaData.HostId,
-                        Issued = now,
-                        State = EntityUpdateState.Deactivated
-                    };
-                }
+                update.State = EntityUpdateState.New;
+            }
+            else if (oldValue.State == EntityUpdateState.Active)
+            {
+                update.State = EntityUpdateState.Active;
             }
 
-            if (entity.Activity == Activity.Active)
-            {
-                if (contained)
-                {
-                    _entities[id] = new EntityUpdate
-                    {
-                        Entity = entity,
-                        HostId = entityData.MetaData.HostId,
-                        Issued = now,
-                        State = EntityUpdateState.Active
-                    };
-                }
-                else 
-                {
-                    _entities.TryAdd(
-                        id, new EntityUpdate
-                        {
-                            Entity = entity,
-                            HostId = entityData.MetaData.HostId,
-                            Issued = now,
-                            State = EntityUpdateState.New,
-                        }
-                    );
-                }
-            }
+            _entities[id] = update;
         }
     }
 
     public EntityUpdatesSummary Summarize()
     {
-        var newEntities = new List<EntityUpdate>();
-        var knownEntities = new List<EntityUpdate>();
-        var deactivatedEntities = new List<EntityUpdate>();
-        var lostEntities = new List<EntityUpdate>();
-
-        lock (_storageLock)
+        var now = DateTime.UtcNow;
+        var summary = new EntityUpdatesSummary
         {
-            foreach (var (id, entityUpdate) in _entities)  // TODO: finish
+            NewEntities = new List<EntityUpdate>(),
+            ActiveEntities = new List<EntityUpdate>(),
+            DeactivatedEntities = new List<EntityUpdate>(),
+            LostEntities = new List<EntityUpdate>()
+        };
+
+        lock (_updatesLock)
+        {
+            foreach (var update in _entities.Values)
             {
-                switch (entityUpdate.State)
-                {
-                    case EntityUpdateState.New:
-                        newEntities.Add(entityUpdate);
-                        entityUpdate.State = EntityUpdateState.New;
-                        break;
-                    case EntityUpdateState.Active:
-                        knownEntities.Add(entityUpdate);
-                        break;
-                    case EntityUpdateState.Deactivated:
-                        deactivatedEntities.Add(entityUpdate);
-                        _entities.Remove(id);
-                        break;
-                    case EntityUpdateState.Lost:
-                        throw new NotImplementedException();
-                    default:
-                        throw new InvalidEnumArgumentException();
-                }
+                SummarizationIteration(now, summary, update);
+            }
+
+            foreach (var update in summary.LostEntities)
+            {
+                _entities.Remove((update.HostId, update.Entity.Id));
             }
         }
 
-        return new EntityUpdatesSummary
+        return summary;
+    }
+
+    private void SummarizationIteration(DateTime now, EntityUpdatesSummary summary, EntityUpdate entityUpdate)
+    {
+        var sinceLastUpdate = now - entityUpdate.Issued;
+        if (sinceLastUpdate.TotalSeconds >= _keepAlivePeriod)
         {
-            NewEntities = newEntities,
-            ActiveEntities = knownEntities,
-            DeactivatedEntities = deactivatedEntities,
-            LostEntities = lostEntities
-        };
+            summary.LostEntities.Add(entityUpdate);
+            return;
+        }
+
+        switch (entityUpdate.State)
+        {
+            case EntityUpdateState.Unspecified:
+                throw new UnreachableException();
+            case EntityUpdateState.New:
+                summary.NewEntities.Add(entityUpdate);
+                entityUpdate.State = EntityUpdateState.New;
+                break;
+            case EntityUpdateState.Active:
+                summary.ActiveEntities.Add(entityUpdate);
+                break;
+            case EntityUpdateState.Deactivated:
+                summary.DeactivatedEntities.Add(entityUpdate);
+                break;
+            default:
+                throw new InvalidEnumArgumentException();
+        }
     }
 }
