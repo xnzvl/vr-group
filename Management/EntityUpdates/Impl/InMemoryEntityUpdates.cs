@@ -3,6 +3,7 @@ using System.Diagnostics;
 using Management.Configurations;
 using Microsoft.Extensions.Options;
 using Model.Entities;
+using Activity = Model.Activity;
 
 namespace Management.EntityUpdates.Impl;
 
@@ -45,11 +46,26 @@ public class InMemoryEntityUpdates
 
             if (oldValue is null || oldValue.State == EntityUpdateState.New)
             {
+                if (update.Entity.Activity == Activity.Deactivated)
+                {
+                    return;
+                }
                 update.State = EntityUpdateState.New;
             }
-            else if (oldValue.State == EntityUpdateState.Active)
+            else
             {
-                update.State = EntityUpdateState.Active;
+                if (update.Entity.Activity == Activity.Deactivated)
+                {
+                    update.State = EntityUpdateState.Deactivated;
+                }
+                else
+                {
+                    if (oldValue.State == EntityUpdateState.Deactivated)
+                    {
+                        return;
+                    }
+                    update.State = EntityUpdateState.Active;
+                }
             }
 
             _entities[id] = update;
@@ -72,6 +88,11 @@ public class InMemoryEntityUpdates
             foreach (var update in _entities.Values)
             {
                 SummarizationIteration(now, summary, update);
+            }
+
+            foreach (var update in summary.DeactivatedEntities)
+            {
+                _entities.Remove((update.HostId, update.Entity.Id));
             }
 
             foreach (var update in summary.LostEntities)
