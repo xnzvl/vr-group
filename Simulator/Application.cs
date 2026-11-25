@@ -1,5 +1,7 @@
 ﻿using Microsoft.Extensions.Logging;
 using Simulator.Entities.Impl;
+using Simulator.Observers;
+using Simulator.Simulations;
 
 namespace Simulator;
 
@@ -7,11 +9,11 @@ public sealed class Application
     : IDisposable
 {
     private readonly ILogger<Application> _logger;
-    private readonly Simulation _simulation;
-    private readonly Observer _observer;
+    private readonly ISimulation _simulation;
+    private readonly IObserver _observer;
     private readonly CancellationTokenSource _ctSource = new();
 
-    public Application(ILogger<Application> logger, Simulation simulation, Observer observer)
+    public Application(ILogger<Application> logger, ISimulation simulation, IObserver observer)
     {
         _logger = logger;
         _simulation = simulation;
@@ -28,8 +30,8 @@ public sealed class Application
 
         PopulateSimulation();
 
-        var observerTask = Task.Run(() => _observer.Run(ct), ct);
-        var simulationTask = Task.Run(() => _simulation.Run(ct), ct);
+        var observerTask = Task.Run(() => _observer.RunAsync(ct), ct);
+        var simulationTask = Task.Run(() => _simulation.RunAsync(ct), ct);
 
         await observerTask;
         await simulationTask;

@@ -5,24 +5,26 @@ using Model;
 using Simulator.Configurations;
 using Simulator.Entities;
 using Simulator.Network;
+using Simulator.Simulations;
 
-namespace Simulator;
+namespace Simulator.Observers.Impl;
 
-public class Observer
+public class SimpleObserver
+    : IObserver
 {
-    private readonly ILogger<Observer> _logger;
+    private readonly ILogger<SimpleObserver> _logger;
     private readonly EntityStateUpdateConfiguration _esuConfiguration;
     private readonly ParallelismConfiguration _parallelismConfiguration;
-    private readonly Simulation _simulation;
+    private readonly ISimulation _simulation;
     private readonly ITransmitter _transmitter;
 
     private readonly Dictionary<uint, DateTime> _lastEsuIssued = new();
 
-    public Observer(
-            ILogger<Observer> logger,
+    public SimpleObserver(
+            ILogger<SimpleObserver> logger,
             IOptions<EntityStateUpdateConfiguration> esuOptions,
             IOptions<ParallelismConfiguration> parallelismOptions,
-            Simulation simulation,
+            ISimulation simulation,
             ITransmitter transmitter
     ) {
         _logger = logger;
@@ -49,7 +51,7 @@ public class Observer
         await _transmitter.TransmitEntityStateUpdateAsync(entity);
     }
 
-    public async Task Run(CancellationToken ct)
+    public async Task RunAsync(CancellationToken ct)
     {
         _logger.LogInformation("Starting observation...");
 

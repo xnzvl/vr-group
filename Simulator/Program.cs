@@ -4,6 +4,10 @@ using Microsoft.Extensions.Logging;
 using Simulator.Configurations;
 using Simulator.Network;
 using Simulator.Network.Impl;
+using Simulator.Observers;
+using Simulator.Observers.Impl;
+using Simulator.Simulations;
+using Simulator.Simulations.Impl;
 
 namespace Simulator;
 
@@ -15,8 +19,8 @@ internal static class Program
         ConfigureServices(services);
 
         services.AddSingleton<ITransmitter, UdpClientTransmitter>();
-        services.AddSingleton<Simulation>();
-        services.AddSingleton<Observer>();
+        services.AddSingleton<ISimulation, SimpleSimulation>();
+        services.AddSingleton<IObserver, SimpleObserver>();
         services.AddSingleton<Application>();
 
         await using var serviceProvider = services.BuildServiceProvider();

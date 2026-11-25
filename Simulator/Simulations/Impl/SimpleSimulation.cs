@@ -4,22 +4,21 @@ using Microsoft.Extensions.Options;
 using Simulator.Configurations;
 using Simulator.Entities;
 
-namespace Simulator;
+namespace Simulator.Simulations.Impl;
 
-public class Simulation
+public class SimpleSimulation
+    : ISimulation
 {
-    public delegate Task EventTaskHandler<in TEventArgs>(object sender, TEventArgs e);
+    public event ISimulation.EventTaskHandler<SimulationEntity>? EntityAdded;
+    public event ISimulation.EventTaskHandler<SimulationEntity>? EntityRemoved;
 
-    public event EventTaskHandler<SimulationEntity>? EntityAdded;
-    public event EventTaskHandler<SimulationEntity>? EntityRemoved;
-
-    private readonly ILogger<Simulation> _logger;
+    private readonly ILogger<SimpleSimulation> _logger;
     private readonly ParallelismConfiguration _parallelismConfiguration;
     private readonly UpdateConfiguration _updateConfiguration;
     private readonly ConcurrentDictionary<uint, SimulationEntity> _entities = new();
 
-    public Simulation(
-            ILogger<Simulation> logger,
+    public SimpleSimulation(
+            ILogger<SimpleSimulation> logger,
             IOptions<ParallelismConfiguration> parallelismOptions,
             IOptions<UpdateConfiguration> updateOptions
     ) {
@@ -60,7 +59,7 @@ public class Simulation
         return result;
     }
 
-    private void RemoveAllEntities()
+    public void RemoveAllEntities()
     {
         foreach (var entity in _entities.Values)
         {
@@ -74,7 +73,7 @@ public class Simulation
         return _entities.TryRemove(entityId, out _);
     }
 
-    public async Task Run(CancellationToken ct)
+    public async Task RunAsync(CancellationToken ct)
     {
         _logger.LogInformation("Simulation started.");
 
