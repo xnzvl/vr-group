@@ -1,6 +1,6 @@
 ﻿namespace Simulator.Configurations;
 
-public record UpdateConfiguration
+public record UpdateOptions
 {
     public const string Section = "Update";
 

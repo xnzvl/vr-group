@@ -14,18 +14,18 @@ public class SimpleSimulation
     public event ISimulation.EventTaskHandler<SimulationEntity>? EntityRemoved;
 
     private readonly ILogger<SimpleSimulation> _logger;
-    private readonly ParallelismConfiguration _parallelismConfiguration;
-    private readonly UpdateConfiguration _updateConfiguration;
+    private readonly ParallelismOptions _parallelismOptions;
+    private readonly UpdateOptions _updateOptions;
     private readonly ConcurrentDictionary<uint, SimulationEntity> _entities = new();
 
     public SimpleSimulation(
             ILogger<SimpleSimulation> logger,
-            IOptions<ParallelismConfiguration> parallelismOptions,
-            IOptions<UpdateConfiguration> updateOptions
+            IOptions<ParallelismOptions> parallelismOptions,
+            IOptions<UpdateOptions> updateOptions
     ) {
         _logger = logger;
-        _parallelismConfiguration = parallelismOptions.Value;
-        _updateConfiguration = updateOptions.Value;
+        _parallelismOptions = parallelismOptions.Value;
+        _updateOptions = updateOptions.Value;
     }
 
     protected virtual void OnEntityAdded(SimulationEntity entity)
@@ -86,10 +86,10 @@ public class SimpleSimulation
     {
         _logger.LogInformation("Simulation started.");
 
-        var sleepTime = TimeSpan.FromSeconds(1.0 / _updateConfiguration.Frequency);
+        var sleepTime = TimeSpan.FromSeconds(1.0 / _updateOptions.Frequency);
         var parallelOptions = new ParallelOptions
         {
-            MaxDegreeOfParallelism = _parallelismConfiguration.MaxDegree,
+            MaxDegreeOfParallelism = _parallelismOptions.MaxDegree,
             CancellationToken = ct
         };
 

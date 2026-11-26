@@ -16,7 +16,7 @@ public class UdpReceiver
     private readonly UdpClient _udpClient;
     private readonly uint _exerciseId;
 
-    public UdpReceiver(IOptions<ReceiverConfiguration> configuration, IEntityUpdates entityUpdates)
+    public UdpReceiver(IOptions<ReceiverOptions> configuration, IEntityUpdates entityUpdates)
     {
         var configurationValue = configuration.Value;
         var endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Host), configurationValue.Port);

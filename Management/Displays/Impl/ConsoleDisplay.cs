@@ -104,17 +104,17 @@ public class ConsoleDisplay
     }
 
     private readonly IEntityUpdates _entityUpdates;
-    private readonly ReceiverConfiguration _receiverConfiguration;
+    private readonly ReceiverOptions _receiverOptions;
     private readonly TimeSpan _refreshInterval;
 
     public ConsoleDisplay(
-            IOptions<DisplayConfiguration> displayConfiguration,
-            IOptions<ReceiverConfiguration> receiverConfiguration,
+            IOptions<DisplayOptions> displayOptions,
+            IOptions<ReceiverOptions> receiverOptions,
             IEntityUpdates entityUpdates
     ) {
         _entityUpdates = entityUpdates;
-        _receiverConfiguration = receiverConfiguration.Value;
-        _refreshInterval = TimeSpan.FromSeconds(displayConfiguration.Value.RefreshInterval);
+        _receiverOptions = receiverOptions.Value;
+        _refreshInterval = TimeSpan.FromSeconds(displayOptions.Value.RefreshInterval);
     }
 
     public async Task StartAsync(CancellationToken ct)
@@ -145,16 +145,16 @@ public class ConsoleDisplay
         Console.ForegroundColor = InfoPrimaryColor;
         Console.Write("\nListening on ");
         Console.ForegroundColor = InfoSecondaryColor;
-        Console.Write($"{_receiverConfiguration.Host}");
+        Console.Write($"{_receiverOptions.Host}");
         Console.ForegroundColor = InfoPrimaryColor;
         Console.Write(":");
         Console.ForegroundColor = InfoSecondaryColor;
-        Console.WriteLine($"{_receiverConfiguration.Port}");
+        Console.WriteLine($"{_receiverOptions.Port}");
         Console.ForegroundColor = InfoPrimaryColor;
 
         Console.Write("Exercise ID: ");
         Console.ForegroundColor = InfoSecondaryColor;
-        Console.WriteLine(_receiverConfiguration.ExerciseId);
+        Console.WriteLine(_receiverOptions.ExerciseId);
         Console.WriteLine();
 
         Console.ResetColor();

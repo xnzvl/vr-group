@@ -1,6 +1,6 @@
 namespace Simulator.Configurations;
 
-public record SimulationHostConfiguration
+public record SimulationHostOptions
 {
     public const string Section = "SimulationHost";
 

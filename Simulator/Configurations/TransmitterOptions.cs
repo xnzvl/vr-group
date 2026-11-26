@@ -1,6 +1,6 @@
 ﻿namespace Simulator.Configurations;
 
-public record TransmitterConfiguration
+public record TransmitterOptions
 {
     public const string Section = "Transmitter";
 

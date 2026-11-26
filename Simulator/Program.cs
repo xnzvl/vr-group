@@ -52,64 +52,64 @@ internal static class Program
 
     private static void AddUpdateConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<UpdateConfiguration>()
-            .Bind(configuration.GetSection(UpdateConfiguration.Section))
+        services.AddOptions<UpdateOptions>()
+            .Bind(configuration.GetSection(UpdateOptions.Section))
             .Validate(
                 options => options.Frequency > 0,
-                $"{UpdateConfiguration.Section}.Frequency must be greater than zero"
+                $"{UpdateOptions.Section}.Frequency must be greater than zero"
             )
             .ValidateOnStart();
     }
 
     private static void AddEntityStateUpdateConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<EntityStateUpdateConfiguration>()
-            .Bind(configuration.GetSection(EntityStateUpdateConfiguration.Section))
+        services.AddOptions<EntityStateUpdateOptions>()
+            .Bind(configuration.GetSection(EntityStateUpdateOptions.Section))
             .Validate(
                 options => options.HeartbeatInterval > 0,
-                $"{EntityStateUpdateConfiguration.Section}.HeartbeatInterval must be greater than zero"
+                $"{EntityStateUpdateOptions.Section}.HeartbeatInterval must be greater than zero"
             )
             .Validate(
                 options => options.MinimumInterval > 0,
-                $"{EntityStateUpdateConfiguration.Section}.MinimumInterval must be greater than zero"
+                $"{EntityStateUpdateOptions.Section}.MinimumInterval must be greater than zero"
             )
             .ValidateOnStart();
     }
 
     private static void AddSimulationHostConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<SimulationHostConfiguration>()
-            .Bind(configuration.GetSection(SimulationHostConfiguration.Section));
+        services.AddOptions<SimulationHostOptions>()
+            .Bind(configuration.GetSection(SimulationHostOptions.Section));
     }
 
     private static void AddTransmitterConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<TransmitterConfiguration>()
-            .Bind(configuration.GetSection(TransmitterConfiguration.Section))
+        services.AddOptions<TransmitterOptions>()
+            .Bind(configuration.GetSection(TransmitterOptions.Section))
             .Validate(
                 options => !string.IsNullOrEmpty(options.Hostname),
-                $"{TransmitterConfiguration.Section}.Hostname mustn't be null or empty"
+                $"{TransmitterOptions.Section}.Hostname mustn't be null or empty"
             )
             .Validate(
                 options => options.Port > 0,  // TODO: this could be more strict of course
-                $"{TransmitterConfiguration.Section}.Port must be greater than zero"
+                $"{TransmitterOptions.Section}.Port must be greater than zero"
             )
             .ValidateOnStart();
     }
 
     private static void AddExerciseConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<ExerciseConfiguration>()
-            .Bind(configuration.GetSection(ExerciseConfiguration.Section));
+        services.AddOptions<ExerciseOptions>()
+            .Bind(configuration.GetSection(ExerciseOptions.Section));
     }
 
     private static void AddParallelismConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<ParallelismConfiguration>()
-            .Bind(configuration.GetSection(ParallelismConfiguration.Section))
+        services.AddOptions<ParallelismOptions>()
+            .Bind(configuration.GetSection(ParallelismOptions.Section))
             .Validate(
                 options => options.MaxDegree > 0,
-                $"{ParallelismConfiguration.Section}.MaxDegree must be greater than zero"
+                $"{ParallelismOptions.Section}.MaxDegree must be greater than zero"
             )
             .ValidateOnStart();
     }

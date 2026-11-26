@@ -13,8 +13,8 @@ public class SimpleObserver
     : IObserver
 {
     private readonly ILogger<SimpleObserver> _logger;
-    private readonly EntityStateUpdateConfiguration _esuConfiguration;
-    private readonly ParallelismConfiguration _parallelismConfiguration;
+    private readonly EntityStateUpdateOptions _esuOptions;
+    private readonly ParallelismOptions _parallelismOptions;
     private readonly ISimulation _simulation;
     private readonly ITransmitter _transmitter;
 
@@ -22,14 +22,14 @@ public class SimpleObserver
 
     public SimpleObserver(
             ILogger<SimpleObserver> logger,
-            IOptions<EntityStateUpdateConfiguration> esuOptions,
-            IOptions<ParallelismConfiguration> parallelismOptions,
+            IOptions<EntityStateUpdateOptions> esuOptions,
+            IOptions<ParallelismOptions> parallelismOptions,
             ISimulation simulation,
             ITransmitter transmitter
     ) {
         _logger = logger;
-        _esuConfiguration = esuOptions.Value;
-        _parallelismConfiguration = parallelismOptions.Value;
+        _esuOptions = esuOptions.Value;
+        _parallelismOptions = parallelismOptions.Value;
         _simulation = simulation;
         _transmitter = transmitter;
 
@@ -62,7 +62,7 @@ public class SimpleObserver
         var parallelOptions = new ParallelOptions
         {
             CancellationToken = ct,
-            MaxDegreeOfParallelism = _parallelismConfiguration.MaxDegree
+            MaxDegreeOfParallelism = _parallelismOptions.MaxDegree
         };
 
         try
@@ -74,7 +74,7 @@ public class SimpleObserver
                     async (entity, _) => await ManageEntityStateUpdate(entity)
                 );
 
-                await Task.Delay(_esuConfiguration.MinimumInterval, ct);
+                await Task.Delay(_esuOptions.MinimumInterval, ct);
             }
         }
         catch (TaskCanceledException) { /* Swallowing the exception on purpose. */ }
@@ -88,10 +88,10 @@ public class SimpleObserver
         switch (entity.StateOfMotion)
         {
             case StateOfMotion.Moving:
-                esuInterval = _esuConfiguration.MinimumInterval;
+                esuInterval = _esuOptions.MinimumInterval;
                 break;
             case StateOfMotion.Stationary:
-                esuInterval = _esuConfiguration.HeartbeatInterval;
+                esuInterval = _esuOptions.HeartbeatInterval;
                 break;
             case StateOfMotion.Unspecified:
                 return;

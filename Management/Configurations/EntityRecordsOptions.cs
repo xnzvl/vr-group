@@ -1,6 +1,6 @@
 namespace Management.Configurations;
 
-public record EntityRecordsConfiguration
+public record EntityRecordsOptions
 {
     public const string Section = "EntityRecords";
 

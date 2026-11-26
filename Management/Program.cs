@@ -91,7 +91,7 @@ internal static class Program
             uint exerciseId
     ) {
         var receiverOptions = Options.Create(
-            new ReceiverConfiguration
+            new ReceiverOptions
             {
                 Host =  hostname,
                 Port = port,
@@ -104,22 +104,22 @@ internal static class Program
 
     private static void AddDisplayConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<DisplayConfiguration>()
-            .Bind(configuration.GetSection(DisplayConfiguration.Section))
+        services.AddOptions<DisplayOptions>()
+            .Bind(configuration.GetSection(DisplayOptions.Section))
             .Validate(
                 options => options.RefreshInterval > 0,
-                $"{DisplayConfiguration.Section}.RefreshInterval must be greater than 0"
+                $"{DisplayOptions.Section}.RefreshInterval must be greater than 0"
             )
             .ValidateOnStart();
     }
 
     private static void AddEntityStoreConfiguration(IServiceCollection services, IConfiguration configuration)
     {
-        services.AddOptions<EntityRecordsConfiguration>()
-            .Bind(configuration.GetSection(EntityRecordsConfiguration.Section))
+        services.AddOptions<EntityRecordsOptions>()
+            .Bind(configuration.GetSection(EntityRecordsOptions.Section))
             .Validate(
                 options => options.KeepAlivePeriod > 0,
-                $"{EntityRecordsConfiguration.Section}.KeepAlivePeriod must be greater than 0"
+                $"{EntityRecordsOptions.Section}.KeepAlivePeriod must be greater than 0"
             )
             .ValidateOnStart();
     }

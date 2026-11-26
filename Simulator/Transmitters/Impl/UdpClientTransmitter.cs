@@ -20,17 +20,17 @@ public sealed class UdpClientTransmitter
 
     public UdpClientTransmitter(
             ILogger<UdpClientTransmitter> logger,
-            IOptions<TransmitterConfiguration> transmitterConfiguration,
-            IOptions<SimulationHostConfiguration> simulationHostConfiguration,
-            IOptions<ExerciseConfiguration> exerciseConfiguration
+            IOptions<TransmitterOptions> transmitterOptions,
+            IOptions<SimulationHostOptions> simulationHostOptions,
+            IOptions<ExerciseOptions> exerciseOptions
     ) {
-        var configurationValue = transmitterConfiguration.Value;
+        var configurationValue = transmitterOptions.Value;
 
         _endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Hostname), configurationValue.Port);
         _udpClient = new UdpClient();
 
-        _simulationHostId = simulationHostConfiguration.Value.Id;
-        _exerciseId = exerciseConfiguration.Value.Id;
+        _simulationHostId = simulationHostOptions.Value.Id;
+        _exerciseId = exerciseOptions.Value.Id;
 
         logger.LogInformation($"UDP client targets: {_endpoint.Address}:{_endpoint.Port}");
     }

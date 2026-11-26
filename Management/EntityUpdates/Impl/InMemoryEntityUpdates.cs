@@ -15,9 +15,9 @@ public class InMemoryEntityUpdates
     private readonly Lock _updatesLock = new();
     private readonly int _keepAlivePeriod;    
 
-    public InMemoryEntityUpdates(IOptions<EntityRecordsConfiguration> configuration)
+    public InMemoryEntityUpdates(IOptions<EntityRecordsOptions> options)
     {
-        _keepAlivePeriod = configuration.Value.KeepAlivePeriod;
+        _keepAlivePeriod = options.Value.KeepAlivePeriod;
     }
 
     public void IssueEntityUpdate(EntityWithMetaData entityData)

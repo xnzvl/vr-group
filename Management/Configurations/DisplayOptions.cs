@@ -1,6 +1,6 @@
 namespace Management.Configurations;
 
-public record DisplayConfiguration
+public record DisplayOptions
 {
     public const string Section = "Display";
 
