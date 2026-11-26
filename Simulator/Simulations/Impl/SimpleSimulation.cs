@@ -93,12 +93,12 @@ public class SimpleSimulation
             CancellationToken = ct
         };
 
-        await UpdateLoop(sleepTime, parallelOptions, ct);
+        await UpdateLoopAsync(sleepTime, parallelOptions, ct);
 
         _logger.LogInformation("Simulation stopped.");
     }
 
-    private async Task UpdateLoop(TimeSpan sleepTime, ParallelOptions parallelOptions, CancellationToken ct)
+    private async Task UpdateLoopAsync(TimeSpan sleepTime, ParallelOptions parallelOptions, CancellationToken ct)
     {
         var last = DateTime.Now;
         try
