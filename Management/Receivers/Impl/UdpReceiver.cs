@@ -10,8 +10,6 @@ namespace Management.Receivers.Impl;
 public class UdpReceiver
     : IReceiver, IDisposable
 {
-    private int _isDisposed;
-
     private readonly IEntityUpdates _entityUpdates;
     private readonly UdpClient _udpClient;
     private readonly uint _exerciseId;
@@ -40,17 +38,17 @@ public class UdpReceiver
         }
     }
 
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _udpClient.Dispose();
+        }
+    }
+
     public void Dispose()
     {
         Dispose(true);
         GC.SuppressFinalize(this);
-    }
-
-    protected virtual void Dispose(bool disposing)
-    {
-        if (disposing && Interlocked.Exchange(ref _isDisposed, 1) == 0)
-        {
-            _udpClient.Dispose();
-        }
     }
 }

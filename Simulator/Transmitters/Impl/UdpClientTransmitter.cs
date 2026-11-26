@@ -9,7 +9,7 @@ using Simulator.Entities;
 
 namespace Simulator.Transmitters.Impl;
 
-public sealed class UdpClientTransmitter
+public class UdpClientTransmitter
     : ITransmitter, IDisposable
 {
     private readonly IPEndPoint _endpoint;
@@ -52,8 +52,17 @@ public sealed class UdpClientTransmitter
         await _udpClient.SendAsync(entityBytes, entityBytes.Length, _endpoint);
     }
 
+    protected virtual void Dispose(bool disposing)
+    {
+        if (disposing)
+        {
+            _udpClient.Dispose();
+        }
+    }
+
     public void Dispose()
     {
-        _udpClient.Dispose();
+        Dispose(true);
+        GC.SuppressFinalize(this);
     }
 }
