@@ -117,10 +117,8 @@ public class SimpleSimulation
                 await Task.Delay(sleepTime, ct);
             }
         }
-        catch (OperationCanceledException)
-        {
-            /* Swallowing the exception on purpose. */
-        }
+        catch (TaskCanceledException)      { /* Swallowing the exception on purpose. */ }
+        catch (OperationCanceledException) { /* Swallowing the exception on purpose. */ }
         finally
         {
             RemoveAllEntities();

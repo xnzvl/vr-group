@@ -121,25 +121,22 @@ public class ConsoleDisplay
     {
         WriteDisplayInfo();
 
-        try
+        while (!ct.IsCancellationRequested)
         {
-            while (!ct.IsCancellationRequested)
+            var now = DateTime.Now;
+            var summary = _entityUpdates.Summarize();
+
+            Console.ForegroundColor = PrimaryColor;
+            Console.WriteLine($"TIME: {FormatTime(now)}");
+            Console.ResetColor();
+
+            DisplaySummary(summary);
+
+            try
             {
-                var now = DateTime.Now;
-                var summary = _entityUpdates.Summarize();
-
-                Console.ForegroundColor = PrimaryColor;
-                Console.WriteLine($"TIME: {FormatTime(now)}");
-                Console.ResetColor();
-
-                DisplaySummary(summary);
-
                 await Task.Delay(_refreshInterval, ct);
             }
-        }
-        catch (OperationCanceledException)
-        {
-            /* Swallowing the exception on purpose. */
+            catch (TaskCanceledException) { /* Swallowing the exception on purpose. */ }
         }
     }
 

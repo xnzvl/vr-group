@@ -77,10 +77,7 @@ public class SimpleObserver
                 await Task.Delay(_esuConfiguration.MinimumInterval, ct);
             }
         }
-        catch (TaskCanceledException)
-        {
-            /* Swallowing the exception on purpose. */
-        }
+        catch (TaskCanceledException) { /* Swallowing the exception on purpose. */ }
 
         _logger.LogInformation("Observation stopped.");
     }

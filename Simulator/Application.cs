@@ -97,10 +97,7 @@ public sealed class Application
             {
                 await Task.Delay(25, ct);
             }
-            catch (TaskCanceledException)
-            {
-                /* Swallowing the exception on purpose. */
-            }
+            catch (TaskCanceledException) { /* Swallowing the exception on purpose. */ }
         }
     }
 
