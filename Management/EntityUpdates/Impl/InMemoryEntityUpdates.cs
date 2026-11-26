@@ -89,16 +89,6 @@ public class InMemoryEntityUpdates
             {
                 SummarizationIteration(now, summary, update);
             }
-
-            foreach (var update in summary.DeactivatedEntities)
-            {
-                _entities.Remove((update.HostId, update.Entity.Id));
-            }
-
-            foreach (var update in summary.LostEntities)
-            {
-                _entities.Remove((update.HostId, update.Entity.Id));
-            }
         }
 
         return summary;
@@ -110,6 +100,7 @@ public class InMemoryEntityUpdates
         if (sinceLastUpdate.TotalSeconds >= _keepAlivePeriod)
         {
             summary.LostEntities.Add(entityUpdate);
+            _entities.Remove((entityUpdate.HostId, entityUpdate.Entity.Id));
             return;
         }
 
@@ -126,6 +117,7 @@ public class InMemoryEntityUpdates
                 break;
             case EntityUpdateState.Deactivated:
                 summary.DeactivatedEntities.Add(entityUpdate);
+                _entities.Remove((entityUpdate.HostId, entityUpdate.Entity.Id));
                 break;
             default:
                 throw new InvalidEnumArgumentException();
