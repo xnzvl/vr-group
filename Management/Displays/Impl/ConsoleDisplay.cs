@@ -24,28 +24,46 @@ public class ConsoleDisplay
         return new string(' ', level * 2);
     }
 
-    private static void WriteSummary(EntityUpdatesSummary summary)
+    private static string FormatTime(DateTime dateTime)
+    {
+        return $"{dateTime.Hour:00}:{dateTime.Minute:00}:{dateTime.Second:00}.{dateTime.Millisecond:000}";
+    }
+
+    private static string FormatVector(Vector3D vector)
+    {
+        return $"({vector.X:0.00}, {vector.Y:0.00}, {vector.Z:0.00})";
+    }
+
+    private static void DisplayKeyValuePair(string key, string value)
+    {
+        Console.Write(key);
+        Console.ForegroundColor = HighlightColor;
+        Console.Write(value);
+        Console.ResetColor();
+    }
+
+    private static void DisplaySummary(EntityUpdatesSummary summary)
     {
         if (summary.NewEntities.Count > 0)
         {
-            WriteSection("NEW", summary.NewEntities);
+            DisplaySection("NEW", summary.NewEntities);
         }
 
-        WriteSection("ACTIVE", summary.ActiveEntities);
+        DisplaySection("ACTIVE", summary.ActiveEntities);
 
         if (summary.DeactivatedEntities.Count > 0)
         {
-            WriteSection("DEACTIVATED", summary.DeactivatedEntities);
+            DisplaySection("DEACTIVATED", summary.DeactivatedEntities);
         }
         if (summary.LostEntities.Count > 0)
         {
-            WriteSection("LOST", summary.LostEntities);
+            DisplaySection("LOST", summary.LostEntities);
         }
 
         Console.WriteLine();
     }
 
-    private static void WriteSection(string sectionName, ICollection<EntityUpdate> updatesCollection)
+    private static void DisplaySection(string sectionName, ICollection<EntityUpdate> updatesCollection)
     {
         Console.ForegroundColor = SecondaryColor;
         Console.WriteLine($"{Indent(1)}{sectionName}");
@@ -55,7 +73,7 @@ public class ConsoleDisplay
         {
             foreach (var update in updatesCollection)
             {
-                WriteEntityUpdate(update);
+                DisplayEntityUpdate(update);
             }
         }
         else
@@ -66,44 +84,23 @@ public class ConsoleDisplay
         }
     }
 
-    private static void WriteEntityUpdate(EntityUpdate entityUpdate)
+    private static void DisplayEntityUpdate(EntityUpdate entityUpdate)
     {
         var entity = entityUpdate.Entity;
 
-        Console.Write($"{Indent(2)}ID: ");
-        Console.ForegroundColor = HighlightColor;
-        Console.Write(entityUpdate.HostId);
-        Console.ResetColor();
-        Console.Write("/");
-        Console.ForegroundColor = HighlightColor;
-        Console.Write(entity.Id);
-        Console.ResetColor();
+        DisplayKeyValuePair($"{Indent(2)}[", FormatTime(entityUpdate.Issued));
 
-        Console.Write(", MARKING: ");
-        Console.ForegroundColor = HighlightColor;
-        Console.Write(entity.Marking);
-        Console.ResetColor();
+        DisplayKeyValuePair("] ID: ", entityUpdate.HostId.ToString());
+        DisplayKeyValuePair("/", entity.Id.ToString());
+        DisplayKeyValuePair(":", entity.Marking);
 
-        Console.Write(", POS: ");
-        Console.ForegroundColor = HighlightColor;
-        WriteVector(entity.Position);
-        Console.ResetColor();
+        DisplayKeyValuePair(", IS: ", entity.Activity.ToString());
+        DisplayKeyValuePair(" and ", entity.StateOfMotion.ToString());
 
-        Console.Write(", VEL: ");
-        Console.ForegroundColor = HighlightColor;
-        WriteVector(entity.Velocity);
-        Console.ResetColor();
+        DisplayKeyValuePair(", POS: ", FormatVector(entity.Position));
+        DisplayKeyValuePair(", VEL: ", FormatVector(entity.Velocity));
 
         Console.WriteLine();
-    }
-
-    private static void WriteVector(Vector3D vector)
-    {
-        Console.Write(
-            $"({Math.Round(vector.X, VectorDecimalDigits)}," +
-            $" {Math.Round(vector.Y, VectorDecimalDigits)}," +
-            $" {Math.Round(vector.Z, VectorDecimalDigits)})"
-        );
     }
 
     private readonly IEntityUpdates _entityUpdates;
@@ -132,10 +129,10 @@ public class ConsoleDisplay
                 var summary = _entityUpdates.Summarize();
 
                 Console.ForegroundColor = PrimaryColor;
-                Console.WriteLine($"TIME: {now.Hour}:{now.Minute}:{now.Second}.{now.Millisecond}");
+                Console.WriteLine($"TIME: {FormatTime(now)}");
                 Console.ResetColor();
 
-                WriteSummary(summary);
+                DisplaySummary(summary);
 
                 await Task.Delay(_refreshInterval, ct);
             }
