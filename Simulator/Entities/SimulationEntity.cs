@@ -5,7 +5,10 @@ namespace Simulator.Entities;
 public abstract class SimulationEntity
     : Entity
 {
-    public abstract void Update(double delta);
+    public virtual void Update(double delta)
+    {
+        Move(delta);
+    }
 
     protected void Move(double delta)
     {

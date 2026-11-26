@@ -31,11 +31,15 @@ public sealed class Application
         var observerCt = _observerCancellationSource.Token;
 
         PopulateSimulation();
+        var controlledEntity = new ControllableEntity{ Id = 7, Marking = "User" };
+        _simulation.AddEntity(controlledEntity);
 
         var observerTask = Task.Run(() => _observer.RunAsync(observerCt), observerCt);
         var simulationTask = Task.Run(() => _simulation.RunAsync(simulationCt), simulationCt);
+        var controllerTask = Task.Run(() => ControlEntityAsync(controlledEntity, simulationCt), simulationCt);
 
         await simulationTask;
+        await controllerTask;
 
         await _observerCancellationSource.CancelAsync();
         await observerTask;
@@ -77,6 +81,57 @@ public sealed class Application
                 Marking = "Volatile Entity"
             }
         );
+    }
+
+    private static async Task ControlEntityAsync(ControllableEntity entity, CancellationToken ct)
+    {
+        while (!ct.IsCancellationRequested)
+        {
+            if (Console.KeyAvailable)
+            {
+                var consoleKeyInfo = Console.ReadKey(true);
+                ProcessInput(consoleKeyInfo, entity);
+            }
+
+            try
+            {
+                await Task.Delay(25, ct);
+            }
+            catch (TaskCanceledException)
+            {
+                /* Swallowing the exception on purpose. */
+            }
+        }
+    }
+
+    private static void ProcessInput(ConsoleKeyInfo consoleKeyInfo, ControllableEntity entity)
+    {
+        if (consoleKeyInfo.Modifiers != ConsoleModifiers.None)
+        {
+            return;
+        }
+
+        switch (consoleKeyInfo.Key)
+        {
+            case ConsoleKey.UpArrow:
+                entity.Up();
+                break;
+            case ConsoleKey.DownArrow:
+                entity.Down();
+                break;
+            case ConsoleKey.RightArrow:
+                entity.Right();
+                break;
+            case ConsoleKey.LeftArrow:
+                entity.Left();
+                break;
+            case ConsoleKey.Spacebar:
+                entity.Forward();
+                break;
+            case ConsoleKey.C:
+                entity.Backward();
+                break;
+        }
     }
 
     public void Dispose()

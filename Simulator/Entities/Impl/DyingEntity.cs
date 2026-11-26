@@ -1,4 +1,5 @@
-﻿using Simulator.Simulations;
+﻿using Model;
+using Simulator.Simulations;
 
 namespace Simulator.Entities.Impl;
 
@@ -8,6 +9,10 @@ public class DyingEntity
     public DyingEntity(Random random, double timeToLive, ISimulation simulation)
         : base(random, timeToLive)
     {
-        Action = () => simulation.RemoveEntity(Id);
+        Action = () =>
+        {
+            StateOfMotion = StateOfMotion.Unspecified;
+            simulation.RemoveEntity(Id);
+        };
     }
 }

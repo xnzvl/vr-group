@@ -14,3 +14,4 @@
 - rename Simulator:INetwork to Transmitter
 - use argument out of range exception instead of the enum one (on enum switch-statements)
 - use abstract classes instead of interfaces?
+- rename options to configuration?

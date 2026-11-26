@@ -79,7 +79,7 @@ public class SimpleObserver
         }
         catch (TaskCanceledException)
         {
-            // Swallowing the exception on purpose.
+            /* Swallowing the exception on purpose. */
         }
 
         _logger.LogInformation("Observation stopped.");
