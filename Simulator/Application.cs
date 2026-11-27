@@ -65,7 +65,6 @@ public sealed class Application
                 Marking = "Brownian Particle"
             }
         );
-
         _simulation.AddEntity(
             new DyingEntity(random, 5, _simulation)
             {
@@ -73,12 +72,18 @@ public sealed class Application
                 Marking = "Dying Entity"
             }
         );
-
         _simulation.AddEntity(
             new VolatileEntity(random, 6, _simulation)
             {
                 Id = 2,
                 Marking = "Volatile Entity"
+            }
+        );
+        _simulation.AddEntity(
+            new AssignmentEntity(random)
+            {
+                Id = 3,
+                Marking = "Assignment Entity"
             }
         );
     }

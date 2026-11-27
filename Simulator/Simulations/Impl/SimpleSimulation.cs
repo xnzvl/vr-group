@@ -47,6 +47,10 @@ public class SimpleSimulation
             _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} added.");
             OnEntityAdded(entity);
         }
+        else
+        {
+            _logger.LogWarning($"Entity {entity.Id}:{entity.Marking} can't be added. ID {entity.Id} is already present.");
+        }
 
         return result;
     }
@@ -58,6 +62,10 @@ public class SimpleSimulation
         {
             _logger.LogInformation($"Entity {entity!.Id}:{entity.Marking} removed.");
             OnEntityRemoved(entity!);
+        }
+        else
+        {
+            _logger.LogWarning($"ID {entityId} is not present.");
         }
 
         return result;
@@ -78,6 +86,10 @@ public class SimpleSimulation
         if (result)
         {
             _logger.LogInformation($"Entity {entity!.Id}:{entity.Marking} evaporated.");
+        }
+        else
+        {
+            _logger.LogWarning($"ID {entityId} is not present.");
         }
         return result;
     }

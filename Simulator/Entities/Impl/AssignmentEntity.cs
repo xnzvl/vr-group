@@ -16,11 +16,11 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
  
     public AssignmentEntity(Random random)
     {
+        _random = random;
+
         Activity = Activity.Active;
         StateOfMotion = StateOfMotion.Moving;
         Velocity = GenerateRandomVelocity();
-
-        _random = random;
     }
 
     public override void Update(double delta)
@@ -98,16 +98,18 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
         _deltaAccumulator += movingDelta;
         _velocityDeltaAccumulator += movingDelta;
 
-        if (_velocityDeltaAccumulator >= VelocityChangeInterval)
-        {
-            Velocity = GenerateRandomlyAdjustedVelocity();
-        }
-
         if (_deltaAccumulator >= MovingPeriod)
         {
             StateOfMotion = StateOfMotion.Stationary;
-            Velocity = new Vector3D(0, 0, 0);
             _deltaAccumulator = 0;
+
+            Velocity = new Vector3D(0, 0, 0);
+            _velocityDeltaAccumulator = 0;
+        }
+        else if (_velocityDeltaAccumulator >= VelocityChangeInterval)
+        {
+            Velocity = GenerateRandomlyAdjustedVelocity();
+            _velocityDeltaAccumulator = 0;
         }
 
         return delta - movingDelta;
