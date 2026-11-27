@@ -5,9 +5,9 @@ namespace Simulator.Entities.Impl;
 public class AssignmentEntity  // TODO: come up with a proper self-explanatory name
     : SimulationEntity
 {
-    private const int MovingPeriod = 10;
-    private const int StationaryPeriod = 5;
-    private const int VelocityChangeInterval = 2;
+    public const int MovingPeriod = 10;
+    public const int StationaryPeriod = 5;
+    public const int VelocityChangeInterval = 2;
 
     private readonly Random _random;
 
@@ -79,8 +79,9 @@ public class AssignmentEntity  // TODO: come up with a proper self-explanatory n
         if (_deltaAccumulator >= StationaryPeriod)
         {
             StateOfMotion = StateOfMotion.Moving;
-            Velocity = GenerateRandomVelocity();
             _deltaAccumulator = 0;
+
+            Velocity = GenerateRandomVelocity();
             _velocityDeltaAccumulator = 0;
         }
 

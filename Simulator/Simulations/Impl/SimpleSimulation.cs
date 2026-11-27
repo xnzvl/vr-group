@@ -61,7 +61,7 @@ public class SimpleSimulation
         if (result)
         {
             _logger.LogInformation($"Entity {entity!.Id}:{entity.Marking} removed.");
-            OnEntityRemoved(entity!);
+            OnEntityRemoved(entity);
         }
         else
         {
