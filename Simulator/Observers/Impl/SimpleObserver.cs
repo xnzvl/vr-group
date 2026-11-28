@@ -40,7 +40,7 @@ public class SimpleObserver
     private async Task EntityAddedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued[entity.Id] = DateTime.Now;
-        _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");  // TODO: note logging
+        _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");
 
         await _transmitter.TransmitEntityStateUpdateAsync(entity);
         _lastEsuIssued[entity.Id] = DateTime.Now;
@@ -49,7 +49,7 @@ public class SimpleObserver
     private async Task EntityRemovedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued.Remove(entity.Id);
-        _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");  // TODO: note logging
+        _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");
 
         await _transmitter.TransmitEntityStateUpdateAsync(entity);
         _lastEsuIssued[entity.Id] = DateTime.Now;

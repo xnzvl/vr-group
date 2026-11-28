@@ -91,7 +91,7 @@ internal static class Program
                 $"{TransmitterOptions.Section}.Hostname mustn't be null or empty"
             )
             .Validate(
-                options => options.Port > 0,  // TODO: this could be more strict of course
+                options => options.Port > 0,  // this could be more strict of course
                 $"{TransmitterOptions.Section}.Port must be greater than zero"
             )
             .ValidateOnStart();

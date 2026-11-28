@@ -2,7 +2,7 @@
 
 namespace Simulator.Entities.Impl;
 
-public class AssignmentEntity  // TODO: come up with a proper self-explanatory name
+public class AssignmentEntity
     : SimulationEntity
 {
     public const int MovingPeriod = 10;
