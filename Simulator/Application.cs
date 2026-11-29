@@ -116,10 +116,10 @@ public sealed class Application
         switch (consoleKeyInfo.Key)
         {
             case ConsoleKey.UpArrow:
-                entity.Up();
+                entity.Forward();
                 break;
             case ConsoleKey.DownArrow:
-                entity.Down();
+                entity.Backward();
                 break;
             case ConsoleKey.RightArrow:
                 entity.Right();
@@ -128,10 +128,10 @@ public sealed class Application
                 entity.Left();
                 break;
             case ConsoleKey.Spacebar:
-                entity.Forward();
+                entity.Up();
                 break;
             case ConsoleKey.C:
-                entity.Backward();
+                entity.Down();
                 break;
         }
     }
