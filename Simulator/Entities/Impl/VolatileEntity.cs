@@ -1,5 +1,4 @@
-﻿using Model;
-using Simulator.Simulations;
+﻿using Simulator.Simulations;
 
 namespace Simulator.Entities.Impl;
 

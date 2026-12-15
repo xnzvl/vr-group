@@ -17,8 +17,6 @@ public class ConsoleDisplay
     private const ConsoleColor HighlightColor = ConsoleColor.Yellow;
     private const ConsoleColor LowlightColor = ConsoleColor.DarkGray;
 
-    private const int VectorDecimalDigits = 2;
-
     private static string Indent(int level)
     {
         return new string(' ', level * 2);
