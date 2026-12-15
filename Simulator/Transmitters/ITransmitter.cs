@@ -4,5 +4,5 @@ namespace Simulator.Transmitters;
 
 public interface ITransmitter
 {
-    public Task TransmitEntityStateUpdateAsync(SimulationEntity entity);
+    public void TransmitEntityStateUpdate(SimulationEntity entity);
 }

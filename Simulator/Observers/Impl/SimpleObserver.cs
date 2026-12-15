@@ -37,52 +37,43 @@ public class SimpleObserver
         _simulation.EntityRemoved += EntityRemovedHandler;
     }
 
-    private async Task EntityAddedHandler(object? sender, SimulationEntity entity)
+    private void EntityAddedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued[entity.Id] = DateTime.Now;
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was added.");
 
-        await _transmitter.TransmitEntityStateUpdateAsync(entity);
+        _transmitter.TransmitEntityStateUpdate(entity);
         _lastEsuIssued[entity.Id] = DateTime.Now;
     }
 
-    private async Task EntityRemovedHandler(object? sender, SimulationEntity entity)
+    private void EntityRemovedHandler(object? sender, SimulationEntity entity)
     {
         _lastEsuIssued.Remove(entity.Id);
         _logger.LogInformation($"Entity {entity.Id}:{entity.Marking} was removed.");
 
-        await _transmitter.TransmitEntityStateUpdateAsync(entity);
+        _transmitter.TransmitEntityStateUpdate(entity);
         _lastEsuIssued[entity.Id] = DateTime.Now;
     }
 
-    public async Task RunAsync(CancellationToken ct)
+    public void Run(CancellationToken ct)
     {
         _logger.LogInformation("Starting observation...");
 
-        var parallelOptions = new ParallelOptions
+        var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = _parallelismOptions.MaxDegree };
+        while (!ct.IsCancellationRequested)
         {
-            CancellationToken = ct,
-            MaxDegreeOfParallelism = _parallelismOptions.MaxDegree
-        };
+            Parallel.ForEach(
+                _simulation.Observe(), parallelOptions,
+                (entity, _) => ManageEntityStateUpdate(entity)
+            );
 
-        try
-        {
-            while (!ct.IsCancellationRequested)
-            {
-                await Parallel.ForEachAsync(
-                    _simulation.Observe(), parallelOptions,
-                    async (entity, _) => await ManageEntityStateUpdate(entity)
-                );
-
-                await Task.Delay(_esuOptions.MinimumInterval, ct);
-            }
+            Thread.Sleep(_esuOptions.MinimumInterval);
         }
-        catch (TaskCanceledException) { /* Swallowing the exception on purpose. */ }
 
         _logger.LogInformation("Observation stopped.");
     }
 
-    private async Task ManageEntityStateUpdate(SimulationEntity entity)
+    private void ManageEntityStateUpdate(SimulationEntity entity)
     {
         int esuInterval;
         switch (entity.StateOfMotion)
@@ -104,7 +95,7 @@ public class SimpleObserver
 
         if (elapsed > esuInterval)
         {
-            await _transmitter.TransmitEntityStateUpdateAsync(entity);
+            _transmitter.TransmitEntityStateUpdate(entity);
             _lastEsuIssued[entity.Id] = DateTime.Now;
         }
     }

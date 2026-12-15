@@ -21,7 +21,7 @@ public sealed class Application
         _observer = observer;
     }
 
-    public async Task Start()
+    public void Start()
     {
         _logger.LogInformation("Starting application...");
 
@@ -34,15 +34,19 @@ public sealed class Application
         var controlledEntity = new ControllableEntity{ Id = 7, Marking = "User" };
         _simulation.AddEntity(controlledEntity);
 
-        var observerTask = Task.Run(() => _observer.RunAsync(observerCt), observerCt);
-        var simulationTask = Task.Run(() => _simulation.RunAsync(simulationCt), simulationCt);
-        var controllerTask = Task.Run(() => ControlEntityAsync(controlledEntity, simulationCt), simulationCt);
+        var observerThread = new Thread(() => _observer.Run(observerCt));
+        observerThread.Start();
 
-        await simulationTask;
-        await controllerTask;
+        var simulationThread = new Thread(() => _simulation.Run(simulationCt));
+        var controllerThread = new Thread(() => ControlEntityAsync(controlledEntity, simulationCt));
+        simulationThread.Start();
+        controllerThread.Start();
 
-        await _observerCancellationSource.CancelAsync();
-        await observerTask;
+        simulationThread.Join();
+        controllerThread.Join();
+
+        _observerCancellationSource.Cancel();
+        observerThread.Join();
 
         _logger.LogInformation("Application terminated.");
     }
@@ -88,7 +92,7 @@ public sealed class Application
         );
     }
 
-    private static async Task ControlEntityAsync(ControllableEntity entity, CancellationToken ct)
+    private static void ControlEntityAsync(ControllableEntity entity, CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
         {
@@ -98,11 +102,7 @@ public sealed class Application
                 ProcessInput(consoleKeyInfo, entity);
             }
 
-            try
-            {
-                await Task.Delay(25, ct);
-            }
-            catch (TaskCanceledException) { /* Swallowing the exception on purpose. */ }
+            Thread.Sleep(25);
         }
     }
 

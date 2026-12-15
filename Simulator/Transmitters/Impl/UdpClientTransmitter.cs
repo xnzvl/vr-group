@@ -35,7 +35,7 @@ public class UdpClientTransmitter
         logger.LogInformation($"UDP client targets: {_endpoint.Address}:{_endpoint.Port}");
     }
 
-    public async Task TransmitEntityStateUpdateAsync(SimulationEntity entity)
+    public void TransmitEntityStateUpdate(SimulationEntity entity)
     {
         var entityData = new EntityWithMetaData
         {
@@ -49,7 +49,7 @@ public class UdpClientTransmitter
 
         var entityBytes = EntitySerializer.Serialize(entityData);
 
-        await _udpClient.SendAsync(entityBytes, entityBytes.Length, _endpoint);
+        _udpClient.Send(entityBytes, entityBytes.Length, _endpoint);
     }
 
     protected virtual void Dispose(bool disposing)

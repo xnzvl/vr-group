@@ -11,8 +11,8 @@ namespace Simulator.Simulations.Impl;
 public class SimpleSimulation
     : ISimulation
 {
-    public event ISimulation.EventTaskHandler<SimulationEntity>? EntityAdded;
-    public event ISimulation.EventTaskHandler<SimulationEntity>? EntityRemoved;
+    public event EventHandler<SimulationEntity>? EntityAdded;
+    public event EventHandler<SimulationEntity>? EntityRemoved;
 
     private readonly ILogger<SimpleSimulation> _logger;
     private readonly ParallelismOptions _parallelismOptions;
@@ -95,51 +95,34 @@ public class SimpleSimulation
         return result;
     }
 
-    public async Task RunAsync(CancellationToken ct)
+    public void Run(CancellationToken ct)
     {
         _logger.LogInformation("Simulation started.");
 
         var sleepTime = TimeSpan.FromSeconds(1.0 / _updateOptions.Frequency);
-        var parallelOptions = new ParallelOptions
-        {
-            MaxDegreeOfParallelism = _parallelismOptions.MaxDegree,
-            CancellationToken = ct
-        };
-
-        await UpdateLoopAsync(sleepTime, parallelOptions, ct);
-
-        _logger.LogInformation("Simulation stopped.");
-    }
-
-    private async Task UpdateLoopAsync(TimeSpan sleepTime, ParallelOptions parallelOptions, CancellationToken ct)
-    {
+        var parallelOptions = new ParallelOptions { MaxDegreeOfParallelism = _parallelismOptions.MaxDegree };
         var stopwatch = new Stopwatch();
 
-        try
+        while (!ct.IsCancellationRequested)
         {
-            while (!ct.IsCancellationRequested)
-            {
-                stopwatch.Stop();
-                var delta = stopwatch.Elapsed.TotalSeconds;                
+            stopwatch.Stop();
+            var delta = stopwatch.Elapsed.TotalSeconds;                
 
-                stopwatch.Restart();
-                Parallel.ForEach(
-                    _entities.Values, parallelOptions,
-                    entity => entity.Update(delta)
-                );
-                stopwatch.Stop();
-                var elapsedTime = stopwatch.Elapsed;
+            stopwatch.Restart();
+            Parallel.ForEach(
+                _entities.Values, parallelOptions,
+                entity => entity.Update(delta)
+            );
+            stopwatch.Stop();
+            var elapsedTime = stopwatch.Elapsed;
 
-                stopwatch.Start();
-                await Task.Delay(sleepTime - elapsedTime, ct);
-            }
+            stopwatch.Start();
+            Thread.Sleep(sleepTime - elapsedTime);
         }
-        catch (TaskCanceledException)      { /* Swallowing the exception on purpose. */ }
-        catch (OperationCanceledException) { /* Swallowing the exception on purpose. */ }
-        finally
-        {
-            RemoveAllEntities();
-        }
+
+        RemoveAllEntities();
+
+        _logger.LogInformation("Simulation stopped.");
     }
 
     public IEnumerable<SimulationEntity> Observe()
