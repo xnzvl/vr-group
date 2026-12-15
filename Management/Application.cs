@@ -1,3 +1,5 @@
+using System.Net;
+using System.Net.Sockets;
 using Management.Displays;
 using Management.Receivers;
 
@@ -17,17 +19,19 @@ public sealed class Application
         _display = display;
     }
 
-    public async Task Start()
+    public void Start()
     {
         Console.CancelKeyPress += HandleCancelKeyPress;
 
         var ct = _ctSource.Token;
 
-        var displayTask = Task.Run(() => _display.StartAsync(ct), ct);
-        var receiverTask = Task.Run(() => _receiver.StartAsync(ct), ct);
+        var receiverThread = new Thread(() => _receiver.Run(ct));
+        var displayThread = new Thread(() => _display.Run(ct));
+        receiverThread.Start();
+        displayThread.Start();
 
-        await receiverTask;
-        await displayTask;
+        receiverThread.Join();
+        displayThread.Join();
     }
 
     private void HandleCancelKeyPress(object? _, ConsoleCancelEventArgs eventArgs)

@@ -2,5 +2,5 @@ namespace Management.Displays;
 
 public interface IDisplay
 {
-    public Task StartAsync(CancellationToken ct);
+    public void Run(CancellationToken ct);
 }

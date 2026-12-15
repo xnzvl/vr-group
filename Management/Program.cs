@@ -14,7 +14,7 @@ namespace Management;
 
 internal static class Program
 {
-    private static async Task Main(string[] args)
+    private static void Main(string[] args)
     {
         var rootCommand = new RootCommand(
             "Management application that listens for UDP SSP Protocol Units messages over UDP\n" +
@@ -55,10 +55,10 @@ internal static class Program
         );
 
         var parseResult = rootCommand.Parse(args);
-        await parseResult.InvokeAsync();
+        parseResult.Invoke();
     }
 
-    private static async Task SetUpApplication(string hostname, int port, uint exerciseId)
+    private static void SetUpApplication(string hostname, int port, uint exerciseId)
     {
         var services = new ServiceCollection();
         ConfigureServices(services);
@@ -69,8 +69,8 @@ internal static class Program
         services.AddSingleton<IEntityUpdates, InMemoryEntityUpdates>();
         services.AddSingleton<Application>();
 
-        await using var serviceProvider = services.BuildServiceProvider();
-        await serviceProvider.GetService<Application>()!.Start();
+        using var serviceProvider = services.BuildServiceProvider();
+        serviceProvider.GetService<Application>()!.Start();
     }
 
     private static void ConfigureServices(IServiceCollection services)

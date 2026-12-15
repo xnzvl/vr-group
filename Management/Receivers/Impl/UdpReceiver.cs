@@ -14,26 +14,36 @@ public class UdpReceiver
     private readonly UdpClient _udpClient;
     private readonly uint _exerciseId;
 
+    private IPEndPoint _endpoint;
+
     public UdpReceiver(IOptions<ReceiverOptions> configuration, IEntityUpdates entityUpdates)
     {
         var configurationValue = configuration.Value;
-        var endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Host), configurationValue.Port);
+
+        _endpoint = new IPEndPoint(IPAddress.Parse(configurationValue.Host), configurationValue.Port);
 
         _entityUpdates = entityUpdates;
-        _udpClient = new UdpClient(endpoint);
+        _udpClient = new UdpClient(_endpoint);
         _exerciseId = configurationValue.ExerciseId;
     }
 
-    public async Task StartAsync(CancellationToken ct)
+    public void Run(CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
         {
-            var udpResult = await _udpClient.ReceiveAsync(ct);
-            var entityData = EntitySerializer.Deserialize(udpResult.Buffer);
-
-            if (entityData.MetaData.ExerciseId == _exerciseId)
+            if (_udpClient.Available > 0)
             {
-                _entityUpdates.IssueEntityUpdate(entityData);
+                var udpResult = _udpClient.Receive(ref _endpoint);
+                var entityData = EntitySerializer.Deserialize(udpResult);
+
+                if (entityData.MetaData.ExerciseId == _exerciseId)
+                {
+                    _entityUpdates.IssueEntityUpdate(entityData);
+                }
+            }
+            else
+            {
+                Thread.Sleep(100);
             }
         }
     }

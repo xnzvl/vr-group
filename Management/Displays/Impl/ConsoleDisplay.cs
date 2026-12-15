@@ -115,7 +115,7 @@ public class ConsoleDisplay
         _refreshInterval = TimeSpan.FromSeconds(displayOptions.Value.RefreshInterval);
     }
 
-    public async Task StartAsync(CancellationToken ct)
+    public void Run(CancellationToken ct)
     {
         WriteDisplayInfo();
 
@@ -130,11 +130,7 @@ public class ConsoleDisplay
 
             DisplaySummary(summary);
 
-            try
-            {
-                await Task.Delay(_refreshInterval, ct);
-            }
-            catch (TaskCanceledException) { /* Swallowing the exception on purpose. */ }
+            Thread.Sleep(_refreshInterval);
         }
     }
 
