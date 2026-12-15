@@ -24,7 +24,7 @@ Maps classes from [Model](#model) to generated classes and vice versa.
 
 # Simulator
 
-The simulator application creates two tasks - a simulation task and an observer task.
+The simulator application creates two tasks - a simulation thread and an observer thread.
 
 The main classes are:
 
@@ -71,7 +71,7 @@ Due to the lack of time and already high level of over-engineering, this project
 
 # Management
 
-The management application creates two tasks - a receiver task and a display task.
+The management application creates two tasks - a receiver thread and a display thread.
 
 The main classes are:
 
@@ -96,14 +96,14 @@ The main classes are:
                ║ Application ║                                     ║ Application ║
                ╚══════╤══════╝                                     ╚══════╤══════╝
                    v runs v                                            v runs v
-      ┌───────────────┴───────────────┐                                   │
-   ┌──┴───┐                      ┌────┴─┐                                 │
-   │ Task │                      │ Task │                                 │
-╔══╧══════╧══╗                ╔══╧══════╧══╗                              │
-║ Simulation ║ <- observes <- ║  Observer  ║                      ┌───────┴────────┐
-╚════════════╝                ╚══════╤═════╝                   ┌──┴───┐       ┌────┴─┐
-                                  v uses v                     │ Task │       │ Task │
-                              ╔══════╧══════╗               ╔══╧══════╧══╗ ╔══╧══════╧══╗
+       ┌──────────────┴──────────────┐                                    │
+  ┌────┴───┐                    ┌────┴───┐                                │
+  │ Thread │                    │ Thread │                                │
+╔═╧════════╧═╗                ╔═╧════════╧═╗                              │
+║ Simulation ║ <- observes <- ║  Observer  ║                       ┌──────┴───────┐
+╚════════════╝                ╚══════╤═════╝                  ┌────┴───┐     ┌────┴───┐
+                                  v uses v                    │ Thread │     │ Thread │
+                              ╔══════╧══════╗               ╔═╧════════╧═╗ ╔═╧════════╧═╗
                               ║ Transmitter ║ -> network -> ║  Receiver  ║ ║  Display   ║
                               ╚═════════════╝               ╚════════════╝ ╚════════════╝
                                                             |     ╔═══════════════╗     |
@@ -113,7 +113,7 @@ The main classes are:
 
 # How to run
 
-Application can be gracefully stopped with CTRL+C.
+Application can be gracefully stopped with CTRL+C (it takes a moment).
 
 ## Simulator
 
