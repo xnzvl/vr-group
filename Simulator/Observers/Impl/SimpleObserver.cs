@@ -2,8 +2,8 @@
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Model;
-using Simulator.Configurations;
 using Simulator.Entities;
+using Simulator.Options;
 using Simulator.Simulations;
 using Simulator.Transmitters;
 

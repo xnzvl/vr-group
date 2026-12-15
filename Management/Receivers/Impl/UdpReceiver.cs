@@ -1,7 +1,7 @@
 using System.Net;
 using System.Net.Sockets;
-using Management.Configurations;
 using Management.EntityUpdates;
+using Management.Options;
 using Microsoft.Extensions.Options;
 using Serializer;
 

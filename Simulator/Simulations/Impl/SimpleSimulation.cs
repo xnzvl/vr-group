@@ -2,8 +2,8 @@
 using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Simulator.Configurations;
 using Simulator.Entities;
+using Simulator.Options;
 using Activity = Model.Activity;
 
 namespace Simulator.Simulations.Impl;

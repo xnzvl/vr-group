@@ -1,9 +1,9 @@
 ﻿using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
-using Simulator.Configurations;
 using Simulator.Observers;
 using Simulator.Observers.Impl;
+using Simulator.Options;
 using Simulator.Simulations;
 using Simulator.Simulations.Impl;
 using Simulator.Transmitters;

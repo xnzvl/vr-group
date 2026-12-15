@@ -1,4 +1,4 @@
-namespace Simulator.Configurations;
+namespace Simulator.Options;
 
 public record SimulationHostOptions
 {

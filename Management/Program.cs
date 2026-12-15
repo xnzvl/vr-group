@@ -1,14 +1,14 @@
 ﻿using System.CommandLine;
-using Management.Configurations;
 using Management.Displays;
 using Management.Displays.Impl;
 using Management.EntityUpdates;
 using Management.EntityUpdates.Impl;
+using Management.Options;
 using Management.Receivers;
 using Management.Receivers.Impl;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Options;
+using Extensions = Microsoft.Extensions.Options;
 
 namespace Management;
 
@@ -90,7 +90,7 @@ internal static class Program
             int port,
             uint exerciseId
     ) {
-        var receiverOptions = Options.Create(
+        var receiverOptions = Extensions.Options.Create(
             new ReceiverOptions
             {
                 Host =  hostname,

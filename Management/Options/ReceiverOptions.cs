@@ -1,4 +1,4 @@
-namespace Management.Configurations;
+namespace Management.Options;
 
 public record ReceiverOptions
 {

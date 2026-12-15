@@ -1,6 +1,6 @@
 using System.ComponentModel;
 using System.Diagnostics;
-using Management.Configurations;
+using Management.Options;
 using Microsoft.Extensions.Options;
 using Model.Entities;
 using Activity = Model.Activity;

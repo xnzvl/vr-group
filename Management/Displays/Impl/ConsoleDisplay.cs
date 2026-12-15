@@ -1,5 +1,5 @@
-using Management.Configurations;
 using Management.EntityUpdates;
+using Management.Options;
 using Microsoft.Extensions.Options;
 using Model;
 

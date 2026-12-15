@@ -4,8 +4,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Model.Entities;
 using Serializer;
-using Simulator.Configurations;
 using Simulator.Entities;
+using Simulator.Options;
 
 namespace Simulator.Transmitters.Impl;
 
