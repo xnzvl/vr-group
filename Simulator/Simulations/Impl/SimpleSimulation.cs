@@ -1,9 +1,10 @@
 ﻿using System.Collections.Concurrent;
+using System.Diagnostics;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Model;
 using Simulator.Configurations;
 using Simulator.Entities;
+using Activity = Model.Activity;
 
 namespace Simulator.Simulations.Impl;
 
@@ -112,21 +113,25 @@ public class SimpleSimulation
 
     private async Task UpdateLoopAsync(TimeSpan sleepTime, ParallelOptions parallelOptions, CancellationToken ct)
     {
-        var last = DateTime.Now;
+        var stopwatch = new Stopwatch();
+
         try
         {
             while (!ct.IsCancellationRequested)
             {
-                var now = DateTime.Now;
-                var delta = (now - last).TotalSeconds;
+                stopwatch.Stop();
+                var delta = stopwatch.Elapsed.TotalSeconds;                
 
+                stopwatch.Restart();
                 Parallel.ForEach(
                     _entities.Values, parallelOptions,
                     entity => entity.Update(delta)
                 );
+                stopwatch.Stop();
+                var elapsedTime = stopwatch.Elapsed;
 
-                last = now;
-                await Task.Delay(sleepTime, ct);
+                stopwatch.Start();
+                await Task.Delay(sleepTime - elapsedTime, ct);
             }
         }
         catch (TaskCanceledException)      { /* Swallowing the exception on purpose. */ }
